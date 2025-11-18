@@ -1,11 +1,11 @@
-package pt.ul.fc.css.salesys;
+package pt.ul.fc.css.urbanwheels;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class SaleSysApplication {
+public class UrbanWheelsApplication {
     public static void main(String[] args) {
-        SpringApplication.run(SaleSysApplication.class, args);
+        SpringApplication.run(UrbanWheelsApplication.class, args);
     }
 }
