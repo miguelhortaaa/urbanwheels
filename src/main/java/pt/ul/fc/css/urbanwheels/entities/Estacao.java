@@ -6,6 +6,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+
+/**
+ * Entidade que representa uma Estação.
+ * Cada estação tem nome, localização com latitude/longitude e capacidade máxima.
+ */
+
+
 @Entity
 public class Estacao {
 
@@ -24,16 +31,18 @@ public class Estacao {
 
     @Column(nullable = false)
     private int capacidadeMaxima;
-
+    
+    //  Construtor vazio necessário para o JPA.
     public Estacao() {}
 
+    // construtor principal para criar estações
     public Estacao(String nome, double latitude, double longitude, int capacidadeMaxima) {
         this.nome = nome;
         this.latitude = latitude;
         this.longitude = longitude;
         this.capacidadeMaxima = capacidadeMaxima;
     }
-
+    // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
