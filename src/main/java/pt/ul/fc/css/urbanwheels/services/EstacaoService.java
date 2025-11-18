@@ -14,7 +14,7 @@ import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;
 
 
 /**
- * Serviço responsável pela lógica de negócio das Estações.
+ * Serviço responsável pela lógica de negócio das estações.
  * é como que uma camada intermédia entre o controlador e a camada de dados.
  */
 @Service
@@ -23,13 +23,15 @@ public class EstacaoService {
     @Autowired
     private EstacaoRepository estacaoRepository;
 
+    // obtém lista de todas as estações
     public List<EstacaoDto> getAllEstacoes() {
-        List<Estacao> estacoes = estacaoRepository.findAll();
+        List<Estacao> estacoes = estacaoRepository.findAll(); 
         return estacoes.stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
 
+    // obtém estação por id
     public EstacaoDto getEstacaoById(Long id) {
         Optional<Estacao> estacaoOpt = estacaoRepository.findById(id);
         if (estacaoOpt.isEmpty()) {
@@ -38,6 +40,8 @@ public class EstacaoService {
         return mapToDto(estacaoOpt.get());
     }
 
+
+    // cria uma nova estação, utilizando @Transactional para garantir atomicidade
     @Transactional
     public EstacaoDto createEstacao(EstacaoDto dto) {
         Estacao estacao = mapToEntity(dto);
@@ -57,7 +61,6 @@ public class EstacaoService {
         );
     }
 
-    // mapeamento de dto para entidade
     private Estacao mapToEntity(EstacaoDto dto) {
         Estacao estacao = new Estacao();
         estacao.setId(dto.getId()); // pode ser null numa criação
