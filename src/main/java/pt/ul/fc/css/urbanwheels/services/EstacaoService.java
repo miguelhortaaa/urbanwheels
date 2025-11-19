@@ -1,7 +1,6 @@
 package pt.ul.fc.css.urbanwheels.services;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pt.ul.fc.css.urbanwheels.dto.EstacaoDto;
 import pt.ul.fc.css.urbanwheels.entities.Estacao;
+import pt.ul.fc.css.urbanwheels.exceptions.BusinessRuleException;
+import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
 import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;
 
 
@@ -33,21 +34,29 @@ public class EstacaoService {
 
     // obtém estação por id
     public EstacaoDto getEstacaoById(Long id) {
-        Optional<Estacao> estacaoOpt = estacaoRepository.findById(id);
-        if (estacaoOpt.isEmpty()) {
-            return null;
-        }
-        return mapToDto(estacaoOpt.get());
+        Estacao estacao = estacaoRepository.findById(id).orElseThrow(() -> new EstacaoNotFoundException(id));
+        return mapToDto(estacao);
     }
 
 
     // cria uma nova estação, utilizando @Transactional para garantir atomicidade
     @Transactional
     public EstacaoDto createEstacao(EstacaoDto dto) {
-        Estacao estacao = mapToEntity(dto);
-        Estacao saved = estacaoRepository.save(estacao);
-        return mapToDto(saved);
+    // Validações simples
+    if (dto.getNome() == null || dto.getNome().isBlank()) {throw new BusinessRuleException("O nome da estação não pode ser vazio.");
     }
+
+    if (dto.getCapacidadeMaxima() <= 0) {throw new BusinessRuleException("A capacidade máxima deve ser maior que zero.");
+    }
+
+    // Verificar se já existe estação com o mesmo nome
+    estacaoRepository.findByNome(dto.getNome()).ifPresent(e -> {
+        throw new BusinessRuleException("Já existe uma estação com o nome '" + dto.getNome() + "'.");});
+
+    Estacao estacao = mapToEntity(dto);
+    Estacao saved = estacaoRepository.save(estacao);
+    return mapToDto(saved);
+}
 
     // métodos auxiliares de mapeamento entre entidade e DTO
 

@@ -44,11 +44,8 @@ public class EstacaoController {
     @GetMapping("/{id}")
     @ApiOperation(value = "Obter detalhes de uma estação", notes = "Retorna a estação com o ID dado.")
     public ResponseEntity<EstacaoDto> getEstacaoById(@PathVariable("id") Long id) {
-        EstacaoDto dto = estacaoService.getEstacaoById(id);
-        if (dto == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(dto);
+    EstacaoDto dto = estacaoService.getEstacaoById(id);
+    return ResponseEntity.ok(dto);
     }
 
     // Endpoint para criar uma nova estação
