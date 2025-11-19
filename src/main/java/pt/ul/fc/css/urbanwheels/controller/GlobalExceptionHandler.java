@@ -1,0 +1,39 @@
+package pt.ul.fc.css.urbanwheels.controller;
+
+import java.time.LocalDateTime;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import pt.ul.fc.css.urbanwheels.dto.ErrorResponse;
+import pt.ul.fc.css.urbanwheels.exceptions.BusinessRuleException;
+import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
+
+/**
+ * Handler global responsável por transformar exceções em respostas HTTP apropriadas.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EstacaoNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleEstacaoNotFound(EstacaoNotFoundException ex) {
+        ErrorResponse error = new ErrorResponse(
+                ex.getMessage(),
+                HttpStatus.NOT_FOUND.value(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex) {
+        ErrorResponse error = new ErrorResponse(
+                ex.getMessage(),
+                HttpStatus.BAD_REQUEST.value(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+}
