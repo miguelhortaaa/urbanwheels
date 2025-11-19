@@ -1,10 +1,15 @@
 package pt.ul.fc.css.urbanwheels.entities;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 
 /**
@@ -31,16 +36,20 @@ public class Estacao {
 
     @Column(nullable = false)
     private int capacidadeMaxima;
+
+    @OneToMany(mappedBy = "estacaoAtual", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Bicicleta> bicicletas = new ArrayList<>();
     
     //  Construtor vazio necessário para o JPA.
     public Estacao() {}
 
     // construtor principal para criar estações
-    public Estacao(String nome, double latitude, double longitude, int capacidadeMaxima) {
+    public Estacao(String nome, double latitude, double longitude, int capacidadeMaxima, List<Bicicleta> bicicletas) {
         this.nome = nome;
         this.latitude = latitude;
         this.longitude = longitude;
         this.capacidadeMaxima = capacidadeMaxima;
+        this.bicicletas = bicicletas;
     }
     // Getters e Setters
     public Long getId() { return id; }
@@ -57,4 +66,18 @@ public class Estacao {
 
     public int getCapacidadeMaxima() { return capacidadeMaxima; }
     public void setCapacidadeMaxima(int capacidadeMaxima) { this.capacidadeMaxima = capacidadeMaxima; }
+
+    public List<Bicicleta> getBicicletas() { return bicicletas; }
+    public void setBicicletas(List<Bicicleta> bicicletas) { this.bicicletas = bicicletas; } 
+
+    // Outros métodos
+    public void addBicicleta(Bicicleta b) {
+        bicicletas.add(b);
+        b.setEstacaoAtual(this);
+    }
+
+    public void removeBicicleta(Bicicleta b) {
+        bicicletas.remove(b);
+        b.setEstacaoAtual(null);
+    }
 }

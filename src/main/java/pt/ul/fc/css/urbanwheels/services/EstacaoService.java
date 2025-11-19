@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pt.ul.fc.css.urbanwheels.dto.BicicletaDto;
 import pt.ul.fc.css.urbanwheels.dto.EstacaoDto;
 import pt.ul.fc.css.urbanwheels.entities.Estacao;
 import pt.ul.fc.css.urbanwheels.exceptions.BusinessRuleException;
@@ -23,6 +24,9 @@ public class EstacaoService {
 
     @Autowired
     private EstacaoRepository estacaoRepository;
+
+    @Autowired
+    private BicicletaService bicicletaService;
 
     // obtém lista de todas as estações
     public List<EstacaoDto> getAllEstacoes() {
@@ -61,12 +65,16 @@ public class EstacaoService {
     // métodos auxiliares de mapeamento entre entidade e DTO
 
     private EstacaoDto mapToDto(Estacao estacao) {
+        List<BicicletaDto> bicicletasDto = estacao.getBicicletas().stream()
+                .map(bicicletaService::mapToDto)
+                .collect(Collectors.toList());
         return new EstacaoDto(
                 estacao.getId(),
                 estacao.getNome(),
                 estacao.getLatitude(),
                 estacao.getLongitude(),
-                estacao.getCapacidadeMaxima()
+                estacao.getCapacidadeMaxima(),
+                bicicletasDto
         );
     }
 

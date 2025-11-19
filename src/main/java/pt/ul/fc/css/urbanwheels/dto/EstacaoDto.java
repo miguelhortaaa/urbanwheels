@@ -1,5 +1,7 @@
 package pt.ul.fc.css.urbanwheels.dto;
 
+import java.util.List;
+
 /**
  * Data Transfer Object para a entidade Estacao.
  * Utilizado para as operações de leitura/escrita via API, para nao expor diretamente a entidade JPA.
@@ -11,17 +13,19 @@ public class EstacaoDto {
     private double latitude;
     private double longitude;
     private int capacidadeMaxima;
+    private List<BicicletaDto> bicicletas;
 
     // Construtor vazio necessário para frameworks de serialização/deserialização.
     public EstacaoDto() {
     }
-    // cponstrutor de estacao dto para envio/receção de dados via API
-    public EstacaoDto(Long id, String nome, double latitude, double longitude, int capacidadeMaxima) {
+    // Construtor de estacao dto para envio/receção de dados via API
+    public EstacaoDto(Long id, String nome, double latitude, double longitude, int capacidadeMaxima, List<BicicletaDto> bicicletas) {
         this.id = id;
         this.nome = nome;
         this.latitude = latitude;
         this.longitude = longitude;
         this.capacidadeMaxima = capacidadeMaxima;
+        this.bicicletas = bicicletas;
     }
     // Getters e Setters
     public Long getId() { return id; }
@@ -38,4 +42,7 @@ public class EstacaoDto {
 
     public int getCapacidadeMaxima() { return capacidadeMaxima; }
     public void setCapacidadeMaxima(int capacidadeMaxima) { this.capacidadeMaxima = capacidadeMaxima; }
+
+    public List<BicicletaDto> getBicicletas() { return bicicletas; }
+    public void setBicicletas(List<BicicletaDto> bicicletas) { this.bicicletas = bicicletas; }
 }
