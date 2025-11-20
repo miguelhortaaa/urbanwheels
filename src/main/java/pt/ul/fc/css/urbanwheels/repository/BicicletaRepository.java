@@ -22,7 +22,7 @@ public interface BicicletaRepository extends JpaRepository<Bicicleta, Long> {
      * @param estacao A estação para filtrar as bicicletas.
      * @return Lista de bicicletas presentes na estação.
      */
-    List<Bicicleta> findByEstacaoAtual(Estacao estacao);
+    List<Bicicleta> findByEstacaoAssociada(Estacao estacao);
     
     /**
      * Retorna todas as bicicletas que tenham um estado específica.

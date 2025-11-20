@@ -10,17 +10,17 @@ public class BicicletaDto {
     private Long id;
     private String modelo;
     private EstadoBicicleta estado;
-    private Long estacaoAtualId;
+    private Long estacaoAssociadaId;
 
     // Construtor vazio necessário para frameworks de serialização/deserialização.
     public BicicletaDto() { }
 
     // Construtor de bicicleta dto para envio/receção de dados via API
-    public BicicletaDto(Long id, String modelo, EstadoBicicleta estado, Long estacaoAtualId) {
+    public BicicletaDto(Long id, String modelo, EstadoBicicleta estado, Long estacaoAssociadaId) {
         this.id = id;
         this.modelo = modelo;
         this.estado = estado;
-        this.estacaoAtualId = estacaoAtualId;
+        this.estacaoAssociadaId = estacaoAssociadaId;
     }
 
     // Getters e Setters
@@ -33,6 +33,6 @@ public class BicicletaDto {
     public EstadoBicicleta getEstado() { return estado; }
     public void setEstado(EstadoBicicleta estado) { this.estado = estado; }
 
-    public Long getEstacaoAtualId() { return estacaoAtualId; }
-    public void setEstacaoAtualId(Long estacaoAtualId) { this.estacaoAtualId = estacaoAtualId; }
+    public Long getEstacaoAssociadaId() { return estacaoAssociadaId; }
+    public void setEstacaoAssociadaId(Long estacaoAssociadaId) { this.estacaoAssociadaId = estacaoAssociadaId; }
 }

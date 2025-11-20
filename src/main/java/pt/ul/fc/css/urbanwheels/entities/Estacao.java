@@ -37,7 +37,7 @@ public class Estacao {
     @Column(nullable = false)
     private int capacidadeMaxima;
 
-    @OneToMany(mappedBy = "estacaoAtual", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "estacaoAssociada", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Bicicleta> bicicletas = new ArrayList<>();
     
     //  Construtor vazio necessário para o JPA.
@@ -73,11 +73,11 @@ public class Estacao {
     // Outros métodos
     public void addBicicleta(Bicicleta b) {
         bicicletas.add(b);
-        b.setEstacaoAtual(this);
+        b.setEstacaoAssociada(this);
     }
 
     public void removeBicicleta(Bicicleta b) {
         bicicletas.remove(b);
-        b.setEstacaoAtual(null);
+        b.setEstacaoAssociada(null);
     }
 }

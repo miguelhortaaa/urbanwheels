@@ -18,7 +18,7 @@ import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
  * id
  * modelo
  * estado
- * estacaoAtual Estacao
+ * estacaoAssociada Estacao
  * viagens List<Viagem>
  * manutencoes List<Manutencao>
  */
@@ -37,17 +37,17 @@ public class Bicicleta {
     private EstadoBicicleta estado;
 
     @ManyToOne
-    @JoinColumn(name = "estacao_atual_id") // FK
-    private Estacao estacaoAtual;
+    @JoinColumn(name = "estacao_associada_id") // FK
+    private Estacao estacaoAssociada;
 
     // Construtor vazio necessário para o JPA.
     public Bicicleta() {}
     
     // construtor principal para criar bicicletas
-    public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAtual) {
+    public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAssociada) {
         this.modelo = modelo;
         this.estado = estado;
-        this.estacaoAtual = estacaoAtual;
+        this.estacaoAssociada = estacaoAssociada;
     }
 
     // Getters e Setters
@@ -60,6 +60,6 @@ public class Bicicleta {
     public EstadoBicicleta getEstado() { return estado; }
     public void setEstado(EstadoBicicleta estado) { this.estado = estado; }
 
-    public Estacao getEstacaoAtual() { return estacaoAtual; }
-    public void setEstacaoAtual(Estacao estacaoAtual) { this.estacaoAtual = estacaoAtual; }
+    public Estacao getEstacaoAssociada() { return estacaoAssociada; }
+    public void setEstacaoAssociada(Estacao estacaoAssociada) { this.estacaoAssociada = estacaoAssociada; }
 }

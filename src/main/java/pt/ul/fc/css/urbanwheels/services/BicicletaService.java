@@ -80,9 +80,9 @@ public class BicicletaService {
         bicicletaRepository.save(b);
 
         // Se o DTO incluir uma estação associar a bicicleta
-        if (dto.getEstacaoAtualId() != null) {
-            Estacao estacao = estacaoRepository.findById(dto.getEstacaoAtualId())
-                    .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAtualId()));
+        if (dto.getEstacaoAssociadaId() != null) {
+            Estacao estacao = estacaoRepository.findById(dto.getEstacaoAssociadaId())
+                    .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAssociadaId()));
 
             // Check station capacity
             if (estacao.getBicicletas().size() >= estacao.getCapacidadeMaxima()) {
@@ -125,16 +125,16 @@ public class BicicletaService {
     
     // Mapping
     public BicicletaDto mapToDto(Bicicleta b) {
-        Long estacaoAtualId;
-        if (b.getEstacaoAtual() != null) {
-            estacaoAtualId = b.getEstacaoAtual().getId();
-        } else { estacaoAtualId = null; }
+        Long estacaoAssociadaId;
+        if (b.getEstacaoAssociada() != null) {
+            estacaoAssociadaId = b.getEstacaoAssociada().getId();
+        } else { estacaoAssociadaId = null; }
         
         return new BicicletaDto(
             b.getId(),
             b.getModelo(),
             b.getEstado(),
-            estacaoAtualId
+            estacaoAssociadaId
         );
     }
 
