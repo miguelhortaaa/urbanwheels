@@ -107,14 +107,6 @@ public class BicicletaService {
         Bicicleta b = bicicletaRepository.findById(bId)
                 .orElseThrow(() -> new BicicletaNotFoundException(bId));
 
-        // Só pode mover bicicletas DISPONIVEIS
-        if (b.getEstado() != EstadoBicicleta.DISPONIVEL) {
-            throw new IllegalStateException(
-                    "Só é possível mover bicicletas DISPONIVEIS. A bicicleta " +
-                    bId + " está " + b.getEstado()
-            );
-        }
-
         Estacao estacao = estacaoRepository.findById(estacaoId)
                 .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
 
