@@ -16,7 +16,6 @@ import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
 import pt.ul.fc.css.urbanwheels.repository.BicicletaRepository;
 import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;
 
-import pt.ul.fc.css.urbanwheels.dto.EstacaoDto;
 
 @Service
 public class BicicletaService {
@@ -49,21 +48,21 @@ public class BicicletaService {
 
     @Transactional
     public BicicletaDto changeEstado(Long bicicletaId, EstadoBicicleta novoEstado) {
-        Bicicleta bike = bicicletaRepository.findById(bicicletaId)
+        Bicicleta b = bicicletaRepository.findById(bicicletaId)
                 .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
         // Verificar se o estado da bicicleta nao eh EM_USO ou EM_MANUTENCAO
-        if (bike.getEstado() == EstadoBicicleta.EM_USO && novoEstado == EstadoBicicleta.EM_MANUTENCAO) {
+        if (b.getEstado() == EstadoBicicleta.EM_USO && novoEstado == EstadoBicicleta.EM_MANUTENCAO) {
             throw new IllegalStateException(
                     "Não é possível colocar a bicicleta " + bicicletaId +
                     " em manutenção enquanto está EM_USO ou EM_MANUTENCAO."
             );
         }
 
-        bike.setEstado(novoEstado);
-        bicicletaRepository.save(bike);
+        b.setEstado(novoEstado);
+        bicicletaRepository.save(b);
 
-        return mapToDto(bike);
+        return mapToDto(b);
     }
 
     @Transactional
@@ -78,11 +77,12 @@ public class BicicletaService {
         }
 
         Bicicleta b = mapToEntity(dto);
+        bicicletaRepository.save(b);
 
         // Se o DTO incluir uma estação associar a bicicleta
-        if (dto.getEstacaoAtual() != null && dto.getEstacaoAtual().getId() != null) {
-            Estacao estacao = estacaoRepository.findById(dto.getEstacaoAtual().getId())
-                    .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAtual().getId()));
+        if (dto.getEstacaoAtualId() != null) {
+            Estacao estacao = estacaoRepository.findById(dto.getEstacaoAtualId())
+                    .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAtualId()));
 
             // Check station capacity
             if (estacao.getBicicletas().size() >= estacao.getCapacidadeMaxima()) {
@@ -94,8 +94,6 @@ public class BicicletaService {
 
             estacao.addBicicleta(b);
             estacaoRepository.save(estacao);
-        } else {
-            bicicletaRepository.save(b);
         }
 
         return mapToDto(b);
@@ -127,22 +125,16 @@ public class BicicletaService {
     
     // Mapping
     public BicicletaDto mapToDto(Bicicleta b) {
-        EstacaoDto estacaoDto = null;
+        Long estacaoAtualId;
         if (b.getEstacaoAtual() != null) {
-            estacaoDto = new EstacaoDto(
-                b.getEstacaoAtual().getId(),
-                b.getEstacaoAtual().getNome(),
-                b.getEstacaoAtual().getLatitude(),
-                b.getEstacaoAtual().getLongitude(),
-                b.getEstacaoAtual().getCapacidadeMaxima(),
-                null
-            );
-        }
+            estacaoAtualId = b.getEstacaoAtual().getId();
+        } else { estacaoAtualId = null; }
+        
         return new BicicletaDto(
             b.getId(),
             b.getModelo(),
             b.getEstado(),
-            estacaoDto
+            estacaoAtualId
         );
     }
 
