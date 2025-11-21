@@ -75,8 +75,11 @@ public class BicicletaController {
 
     // Endpoint para mover uma bicicleta para outra estação
     @PatchMapping("/{id}/mover")
-    @ApiOperation(value = "Mover bicicleta", notes = "Move uma bicicleta para outra estação pelo ID da estação.")
-    public ResponseEntity<BicicletaDto> moverBicicleta(@PathVariable Long id, @RequestParam Long estacaoId) {
+    @ApiOperation(
+        value = "Mover bicicleta", 
+        notes = "Move uma bicicleta para outra estação pelo ID da estação. Se nenhuma estação for fornecida, a bicicleta será retirada da estação atual."
+    )
+    public ResponseEntity<BicicletaDto> moverBicicleta(@PathVariable Long id, @RequestParam(required = false) Long estacaoId) {
         BicicletaDto moved = bicicletaService.moverBicicleta(id, estacaoId);
         return ResponseEntity.ok(moved);
     }

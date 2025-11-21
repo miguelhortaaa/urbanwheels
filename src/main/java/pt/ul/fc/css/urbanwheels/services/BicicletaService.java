@@ -102,8 +102,19 @@ public class BicicletaService {
 
     @Transactional
     public BicicletaDto moverBicicleta(Long bId, Long estacaoId) {
+        
         Bicicleta b = bicicletaRepository.findById(bId)
                 .orElseThrow(() -> new BicicletaNotFoundException(bId));
+
+        // If estacaoId null, remove from current station
+        if (estacaoId == null) {
+            if (b.getEstacaoAssociada() != null) {
+                b.getEstacaoAssociada().removeBicicleta(b);
+            }
+            b.setEstacaoAssociada(null);
+            bicicletaRepository.save(b);
+            return mapToDto(b);
+        }
 
         Estacao estacao = estacaoRepository.findById(estacaoId)
                 .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
