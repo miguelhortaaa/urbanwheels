@@ -1,5 +1,9 @@
 package pt.ul.fc.css.urbanwheels.entities;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,6 +13,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
 
 
@@ -40,14 +45,18 @@ public class Bicicleta {
     @JoinColumn(name = "estacao_associada_id") // FK
     private Estacao estacaoAssociada;
 
+    @OneToMany(mappedBy = "bicicleta", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Manutencao> manutencoes = new ArrayList<>();
+
     // Construtor vazio necessário para o JPA.
     public Bicicleta() {}
     
     // construtor principal para criar bicicletas
-    public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAssociada) {
+    public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAssociada, List<Manutencao> manutencoes) {
         this.modelo = modelo;
         this.estado = estado;
         this.estacaoAssociada = estacaoAssociada;
+        this.manutencoes = manutencoes;
     }
 
     // Getters e Setters
@@ -62,4 +71,7 @@ public class Bicicleta {
 
     public Estacao getEstacaoAssociada() { return estacaoAssociada; }
     public void setEstacaoAssociada(Estacao estacaoAssociada) { this.estacaoAssociada = estacaoAssociada; }
+
+    public List<Manutencao> getManutencoes() { return manutencoes; }
+    public void setManutencoes(List<Manutencao> manutencoes) { this.manutencoes = manutencoes; }
 }

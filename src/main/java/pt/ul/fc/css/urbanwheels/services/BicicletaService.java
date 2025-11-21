@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.ul.fc.css.urbanwheels.dto.BicicletaDto;
 import pt.ul.fc.css.urbanwheels.entities.Bicicleta;
 import pt.ul.fc.css.urbanwheels.entities.Estacao;
+import pt.ul.fc.css.urbanwheels.entities.Manutencao;
 import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
 import pt.ul.fc.css.urbanwheels.exceptions.BicicletaNotFoundException;
 import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
@@ -141,11 +142,17 @@ public class BicicletaService {
             estacaoAssociadaId = b.getEstacaoAssociada().getId();
         } else { estacaoAssociadaId = null; }
         
+        List<Long> manutencoesIds = b.getManutencoes()
+            .stream()
+            .map(Manutencao::getId)
+            .collect(Collectors.toList());
+
         return new BicicletaDto(
             b.getId(),
             b.getModelo(),
             b.getEstado(),
-            estacaoAssociadaId
+            estacaoAssociadaId,
+            manutencoesIds
         );
     }
 

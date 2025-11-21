@@ -1,5 +1,7 @@
 package pt.ul.fc.css.urbanwheels.dto;
 
+import java.util.List;
+
 import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;; 
 /**
  * Data Transfer Object para a entidade Bicicleta.
@@ -11,16 +13,24 @@ public class BicicletaDto {
     private String modelo;
     private EstadoBicicleta estado;
     private Long estacaoAssociadaId;
+    private List<Long> manutencoesId;
 
     // Construtor vazio necessário para frameworks de serialização/deserialização.
     public BicicletaDto() { }
 
     // Construtor de bicicleta dto para envio/receção de dados via API
-    public BicicletaDto(Long id, String modelo, EstadoBicicleta estado, Long estacaoAssociadaId) {
+    public BicicletaDto(
+            Long id, 
+            String modelo, 
+            EstadoBicicleta estado, 
+            Long estacaoAssociadaId, 
+            List<Long> manutencoesId
+        ) {
         this.id = id;
         this.modelo = modelo;
         this.estado = estado;
         this.estacaoAssociadaId = estacaoAssociadaId;
+        this.manutencoesId = manutencoesId;
     }
 
     // Getters e Setters
@@ -35,4 +45,7 @@ public class BicicletaDto {
 
     public Long getEstacaoAssociadaId() { return estacaoAssociadaId; }
     public void setEstacaoAssociadaId(Long estacaoAssociadaId) { this.estacaoAssociadaId = estacaoAssociadaId; }
+
+    public List<Long> getManutencoesId() { return manutencoesId; }
+    public void setManutencoesId(List<Long> manutencoesId) { this.manutencoesId = manutencoesId; }
 }
