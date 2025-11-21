@@ -78,7 +78,7 @@ public class BicicletaService {
         }
 
         Bicicleta b = mapToEntity(dto);
-        bicicletaRepository.save(b);
+        Bicicleta saved = bicicletaRepository.save(b);
 
         // Se o DTO incluir uma estação associar a bicicleta
         if (dto.getEstacaoAssociadaId() != null) {
@@ -97,7 +97,7 @@ public class BicicletaService {
             estacaoRepository.save(estacao);
         }
 
-        return mapToDto(b);
+        return mapToDto(saved);
     }
 
 
