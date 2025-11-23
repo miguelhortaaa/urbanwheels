@@ -51,7 +51,7 @@ public class Bicicleta {
     // Construtor vazio necessário para o JPA.
     public Bicicleta() {}
     
-    // construtor principal para criar bicicletas
+    // Construtor principal para criar bicicletas
     public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAssociada, List<Manutencao> manutencoes) {
         this.modelo = modelo;
         this.estado = estado;

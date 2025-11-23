@@ -46,11 +46,9 @@ public class EstacaoService {
     @Transactional
     public EstacaoDto createEstacao(EstacaoDto dto) {
     // Validações simples
-    if (dto.getNome() == null || dto.getNome().isBlank()) {throw new BusinessRuleException("O nome da estação não pode ser vazio.");
-    }
+    if (dto.getNome() == null || dto.getNome().isBlank()) {throw new BusinessRuleException("O nome da estação não pode ser vazio.");}
 
-    if (dto.getCapacidadeMaxima() <= 0) {throw new BusinessRuleException("A capacidade máxima deve ser maior que zero.");
-    }
+    if (dto.getCapacidadeMaxima() <= 0) {throw new BusinessRuleException("A capacidade máxima deve ser maior que zero.");}
 
     // Verificar se já existe estação com o mesmo nome
     estacaoRepository.findByNome(dto.getNome()).ifPresent(e -> {
@@ -59,7 +57,7 @@ public class EstacaoService {
     Estacao estacao = mapToEntity(dto);
     Estacao saved = estacaoRepository.save(estacao);
     return mapToDto(saved);
-}
+    }
 
     // métodos auxiliares de mapeamento entre entidade e DTO
 

@@ -29,9 +29,8 @@ public class ManutencaoService {
         Bicicleta b = bicicletaRepository.findById(bicicletaId)
                 .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
-        boolean isEmManutencao = manutencaoRepository
-            .findByBicicletaIdAndDataFimIsNull(bicicletaId)
-            .size() > 0;
+        boolean isEmManutencao = !manutencaoRepository
+            .findByBicicletaIdAndDataFimIsNull(bicicletaId).isEmpty();
 
         if (isEmManutencao) {
             throw new IllegalStateException("A bicicleta " + bicicletaId +

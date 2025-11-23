@@ -1,4 +1,4 @@
-package pt.ul.fc.css.urbanwheels.controller;
+package pt.ul.fc.css.urbanwheels.exceptions;
 
 import java.time.LocalDateTime;
 
@@ -8,8 +8,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import pt.ul.fc.css.urbanwheels.dto.ErrorResponse;
-import pt.ul.fc.css.urbanwheels.exceptions.BusinessRuleException;
-import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
 
 /**
  * Handler global responsável por transformar exceções em respostas HTTP apropriadas.
