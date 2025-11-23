@@ -37,9 +37,10 @@ public class Estacao {
     @Column(nullable = false)
     private int capacidadeMaxima;
 
-    @OneToMany(mappedBy = "estacaoAssociada", cascade = CascadeType.ALL, orphanRemoval = true)
+    // IMPORTANTE: Sem orphanRemoval para não apagar bicicletas quando desassociadas
+    @OneToMany(mappedBy = "estacaoAssociada")
     private List<Bicicleta> bicicletas = new ArrayList<>();
-    
+
     //  Construtor vazio necessário para o JPA.
     public Estacao() {}
 
@@ -49,8 +50,9 @@ public class Estacao {
         this.latitude = latitude;
         this.longitude = longitude;
         this.capacidadeMaxima = capacidadeMaxima;
-        this.bicicletas = bicicletas;
+        this.bicicletas = bicicletas != null ? bicicletas : new ArrayList<>();
     }
+
     // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -68,12 +70,14 @@ public class Estacao {
     public void setCapacidadeMaxima(int capacidadeMaxima) { this.capacidadeMaxima = capacidadeMaxima; }
 
     public List<Bicicleta> getBicicletas() { return bicicletas; }
-    public void setBicicletas(List<Bicicleta> bicicletas) { this.bicicletas = bicicletas; } 
+    public void setBicicletas(List<Bicicleta> bicicletas) { this.bicicletas = bicicletas; }
 
     // Outros métodos
     public void addBicicleta(Bicicleta b) {
-        bicicletas.add(b);
-        b.setEstacaoAssociada(this);
+        if (!bicicletas.contains(b)) {
+            bicicletas.add(b);
+            b.setEstacaoAssociada(this);
+        }
     }
 
     public void removeBicicleta(Bicicleta b) {

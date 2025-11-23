@@ -29,7 +29,7 @@ import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
  */
 @Entity
 public class Bicicleta {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -50,8 +50,8 @@ public class Bicicleta {
 
     // Construtor vazio necessário para o JPA.
     public Bicicleta() {}
-    
-    // Construtor principal para criar bicicletas
+
+    // construtor principal para criar bicicletas
     public Bicicleta(String modelo, EstadoBicicleta estado, Estacao estacaoAssociada, List<Manutencao> manutencoes) {
         this.modelo = modelo;
         this.estado = estado;
@@ -62,7 +62,7 @@ public class Bicicleta {
     // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-    
+
     public String getModelo() { return modelo; }
     public void setModelo(String modelo) { this.modelo = modelo; }
 
