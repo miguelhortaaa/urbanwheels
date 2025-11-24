@@ -3,11 +3,9 @@ package pt.ul.fc.css.urbanwheels.services;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import pt.ul.fc.css.urbanwheels.dto.ViagemDto;
 import pt.ul.fc.css.urbanwheels.entities.Bicicleta;
 import pt.ul.fc.css.urbanwheels.entities.Cliente;
@@ -26,166 +24,185 @@ import pt.ul.fc.css.urbanwheels.repository.ViagemRepository;
 @Service
 public class ViagemService {
 
-    @Autowired
-    private ViagemRepository viagemRepository;
+  @Autowired private ViagemRepository viagemRepository;
 
-    @Autowired
-    private ClienteRepository clienteRepository;
+  @Autowired private ClienteRepository clienteRepository;
 
-    @Autowired
-    private BicicletaRepository bicicletaRepository;
+  @Autowired private BicicletaRepository bicicletaRepository;
 
-    @Autowired
-    private EstacaoRepository estacaoRepository;
+  @Autowired private EstacaoRepository estacaoRepository;
 
-    // K. Levantar bicicleta (iniciar viagem)
-    @Transactional
-    public ViagemDto levantarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) {
+  // K. Levantar bicicleta (iniciar viagem)
+  @Transactional
+  public ViagemDto levantarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) {
 
-        Cliente cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+    Cliente cliente =
+        clienteRepository
+            .findById(clienteId)
+            .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
 
-        // Verificar se o cliente já tem uma viagem em curso
-        List<Viagem> viagensEmCurso = viagemRepository.findByClienteAndFimViagemIsNull(cliente);
-        if (!viagensEmCurso.isEmpty()) {
-            throw new BusinessRuleException(
-                    "O cliente " + clienteId + " já tem uma viagem em curso."
-            );
-        }
-
-        Bicicleta bicicleta = bicicletaRepository.findById(bicicletaId)
-                .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
-
-        // Verificar se a bicicleta está disponível
-        if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
-            throw new BusinessRuleException(
-                    "A bicicleta " + bicicletaId + " não está disponível. Estado atual: " + bicicleta.getEstado()
-            );
-        }
-
-        Estacao estacao = estacaoRepository.findById(estacaoId)
-                .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
-
-        // Verificar se a bicicleta está nesta estação
-        if (bicicleta.getEstacaoAssociada() == null ||
-                !bicicleta.getEstacaoAssociada().getId().equals(estacaoId)) {
-            throw new BusinessRuleException(
-                    "A bicicleta " + bicicletaId + " não está na estação " + estacaoId
-            );
-        }
-
-        // Criar a viagem
-        Viagem viagem = new Viagem(LocalDateTime.now(), cliente, bicicleta, estacao);
-
-        // Alterar estado da bicicleta para EM_USO
-        bicicleta.setEstado(EstadoBicicleta.EM_USO);
-
-        // Desassociar bicicleta da estação
-        bicicleta.setEstacaoAssociada(null);
-
-        viagemRepository.save(viagem);
-        bicicletaRepository.save(bicicleta);
-
-        return mapToDto(viagem);
+    // Verificar se o cliente já tem uma viagem em curso
+    List<Viagem> viagensEmCurso = viagemRepository.findByClienteAndFimViagemIsNull(cliente);
+    if (!viagensEmCurso.isEmpty()) {
+      throw new BusinessRuleException("O cliente " + clienteId + " já tem uma viagem em curso.");
     }
 
-    // L. Entregar bicicleta (terminar viagem)
-    @Transactional
-    public ViagemDto entregarBicicleta(Long clienteId, Long estacaoDestinoId) {
+    // Buscar bicicleta com lock pessimista para evitar race conditions
+    Bicicleta bicicleta =
+        bicicletaRepository
+            .findByIdWithLock(bicicletaId)
+            .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
-        Cliente cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
-
-        // Obter a viagem em curso do cliente
-        List<Viagem> viagensEmCurso = viagemRepository.findByClienteAndFimViagemIsNull(cliente);
-
-        if (viagensEmCurso.isEmpty()) {
-            throw new BusinessRuleException(
-                    "O cliente " + clienteId + " não tem nenhuma viagem em curso."
-            );
-        }
-
-        Viagem viagem = viagensEmCurso.get(0);
-        Bicicleta bicicleta = viagem.getBicicleta();
-
-        Estacao estacaoDestino = estacaoRepository.findById(estacaoDestinoId)
-                .orElseThrow(() -> new EstacaoNotFoundException(estacaoDestinoId));
-
-        // Verificar capacidade da estação
-        long bicicletasNaEstacao = estacaoDestino.getBicicletas().stream()
-                .filter(b -> b.getEstacaoAssociada() != null &&
-                        b.getEstacaoAssociada().getId().equals(estacaoDestinoId))
-                .count();
-
-        if (bicicletasNaEstacao >= estacaoDestino.getCapacidadeMaxima()) {
-            throw new BusinessRuleException(
-                    "Não é possível entregar a bicicleta na estação " + estacaoDestino.getNome() +
-                            ". Capacidade máxima atingida."
-            );
-        }
-
-        // Finalizar a viagem
-        viagem.setFimViagem(LocalDateTime.now());
-        viagem.setEstacaoDestino(estacaoDestino);
-
-        // Alterar estado da bicicleta para DISPONIVEL
-        bicicleta.setEstado(EstadoBicicleta.DISPONIVEL);
-
-        // Associar bicicleta à estação de destino
-        bicicleta.setEstacaoAssociada(estacaoDestino);
-
-        viagemRepository.save(viagem);
-        bicicletaRepository.save(bicicleta);
-
-        return mapToDto(viagem);
+    // Verificar se a bicicleta está disponível
+    if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
+      throw new BusinessRuleException(
+          "A bicicleta "
+              + bicicletaId
+              + " não está disponível. Estado atual: "
+              + bicicleta.getEstado());
     }
 
-    // Listar todas as viagens
-    public List<ViagemDto> listarViagens() {
-        return viagemRepository.findAll().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+    Estacao estacao =
+        estacaoRepository
+            .findById(estacaoId)
+            .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
+
+    // Verificar se a bicicleta está nesta estação
+    if (bicicleta.getEstacaoAssociada() == null
+        || !bicicleta.getEstacaoAssociada().getId().equals(estacaoId)) {
+      throw new BusinessRuleException(
+          "A bicicleta " + bicicletaId + " não está na estação " + estacaoId);
     }
 
-    // Obter detalhes de uma viagem
-    public ViagemDto getViagemById(Long id) {
-        Viagem viagem = viagemRepository.findById(id)
-                .orElseThrow(() -> new BusinessRuleException("Viagem com id " + id + " não encontrada."));
-        return mapToDto(viagem);
+    // Criar a viagem
+    Viagem viagem = new Viagem(LocalDateTime.now(), cliente, bicicleta, estacao);
+
+    // Alterar estado da bicicleta para EM_USO
+    bicicleta.setEstado(EstadoBicicleta.EM_USO);
+
+    // Desassociar bicicleta da estação
+    bicicleta.setEstacaoAssociada(null);
+
+    viagemRepository.save(viagem);
+    bicicletaRepository.save(bicicleta);
+
+    return mapToDto(viagem);
+  }
+
+  // L. Entregar bicicleta (terminar viagem)
+  @Transactional
+  public ViagemDto entregarBicicleta(Long clienteId, Long estacaoDestinoId) {
+
+    Cliente cliente =
+        clienteRepository
+            .findById(clienteId)
+            .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+
+    // Obter a viagem em curso do cliente
+    List<Viagem> viagensEmCurso = viagemRepository.findByClienteAndFimViagemIsNull(cliente);
+
+    if (viagensEmCurso.isEmpty()) {
+      throw new BusinessRuleException(
+          "O cliente " + clienteId + " não tem nenhuma viagem em curso.");
     }
 
-    // Listar viagens de um cliente
-    public List<ViagemDto> listarViagensPorCliente(Long clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+    Viagem viagem = viagensEmCurso.get(0);
 
-        return viagemRepository.findByCliente(cliente).stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+    // Buscar bicicleta com lock pessimista para evitar race conditions
+    Bicicleta bicicleta =
+        bicicletaRepository
+            .findByIdWithLock(viagem.getBicicleta().getId())
+            .orElseThrow(() -> new BicicletaNotFoundException(viagem.getBicicleta().getId()));
+
+    Estacao estacaoDestino =
+        estacaoRepository
+            .findById(estacaoDestinoId)
+            .orElseThrow(() -> new EstacaoNotFoundException(estacaoDestinoId));
+
+    // Verificar capacidade da estação
+    long bicicletasNaEstacao =
+        estacaoDestino.getBicicletas().stream()
+            .filter(
+                b ->
+                    b.getEstacaoAssociada() != null
+                        && b.getEstacaoAssociada().getId().equals(estacaoDestinoId))
+            .count();
+
+    if (bicicletasNaEstacao >= estacaoDestino.getCapacidadeMaxima()) {
+      throw new BusinessRuleException(
+          "Não é possível entregar a bicicleta na estação "
+              + estacaoDestino.getNome()
+              + ". Capacidade máxima atingida.");
     }
 
-    // Listar viagens entre duas estações específicas
-    public List<ViagemDto> listarViagensPorEstacoes(Long origemId, Long destinoId) {
-        Estacao origem = estacaoRepository.findById(origemId)
-                .orElseThrow(() -> new EstacaoNotFoundException(origemId));
-        Estacao destino = estacaoRepository.findById(destinoId)
-                .orElseThrow(() -> new EstacaoNotFoundException(destinoId));
+    // Finalizar a viagem
+    viagem.setFimViagem(LocalDateTime.now());
+    viagem.setEstacaoDestino(estacaoDestino);
 
-        return viagemRepository.findByEstacaoOrigemAndEstacaoDestino(origem, destino).stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
-    }
+    // Alterar estado da bicicleta para DISPONIVEL
+    bicicleta.setEstado(EstadoBicicleta.DISPONIVEL);
 
-    // Método de mapeamento
-    private ViagemDto mapToDto(Viagem v) {
-        return new ViagemDto(
-                v.getId(),
-                v.getInicioViagem(),
-                v.getFimViagem(),
-                v.getCliente().getId(),
-                v.getBicicleta().getId(),
-                v.getEstacaoOrigem().getId(),
-                v.getEstacaoDestino() != null ? v.getEstacaoDestino().getId() : null
-        );
-    }
+    // Associar bicicleta à estação de destino
+    bicicleta.setEstacaoAssociada(estacaoDestino);
+
+    viagemRepository.save(viagem);
+    bicicletaRepository.save(bicicleta);
+
+    return mapToDto(viagem);
+  }
+
+  // Listar todas as viagens
+  public List<ViagemDto> listarViagens() {
+    return viagemRepository.findAll().stream().map(this::mapToDto).collect(Collectors.toList());
+  }
+
+  // Obter detalhes de uma viagem
+  public ViagemDto getViagemById(Long id) {
+    Viagem viagem =
+        viagemRepository
+            .findById(id)
+            .orElseThrow(
+                () -> new BusinessRuleException("Viagem com id " + id + " não encontrada."));
+    return mapToDto(viagem);
+  }
+
+  // Listar viagens de um cliente
+  public List<ViagemDto> listarViagensPorCliente(Long clienteId) {
+    Cliente cliente =
+        clienteRepository
+            .findById(clienteId)
+            .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+
+    return viagemRepository.findByCliente(cliente).stream()
+        .map(this::mapToDto)
+        .collect(Collectors.toList());
+  }
+
+  // Listar viagens entre duas estações específicas
+  public List<ViagemDto> listarViagensPorEstacoes(Long origemId, Long destinoId) {
+    Estacao origem =
+        estacaoRepository
+            .findById(origemId)
+            .orElseThrow(() -> new EstacaoNotFoundException(origemId));
+    Estacao destino =
+        estacaoRepository
+            .findById(destinoId)
+            .orElseThrow(() -> new EstacaoNotFoundException(destinoId));
+
+    return viagemRepository.findByEstacaoOrigemAndEstacaoDestino(origem, destino).stream()
+        .map(this::mapToDto)
+        .collect(Collectors.toList());
+  }
+
+  // Método de mapeamento
+  private ViagemDto mapToDto(Viagem v) {
+    return new ViagemDto(
+        v.getId(),
+        v.getInicioViagem(),
+        v.getFimViagem(),
+        v.getCliente().getId(),
+        v.getBicicleta().getId(),
+        v.getEstacaoOrigem().getId(),
+        v.getEstacaoDestino() != null ? v.getEstacaoDestino().getId() : null);
+  }
 }

@@ -2,11 +2,9 @@ package pt.ul.fc.css.urbanwheels.services;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import pt.ul.fc.css.urbanwheels.dto.BicicletaDto;
 import pt.ul.fc.css.urbanwheels.entities.Bicicleta;
 import pt.ul.fc.css.urbanwheels.entities.Estacao;
@@ -17,165 +15,168 @@ import pt.ul.fc.css.urbanwheels.exceptions.EstacaoNotFoundException;
 import pt.ul.fc.css.urbanwheels.repository.BicicletaRepository;
 import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;
 
-
 @Service
 public class BicicletaService {
 
-    @Autowired
-    private BicicletaRepository bicicletaRepository;
+  @Autowired private BicicletaRepository bicicletaRepository;
 
-    @Autowired
-    private EstacaoRepository estacaoRepository;
+  @Autowired private EstacaoRepository estacaoRepository;
 
+  // CRUD
+  public List<BicicletaDto> getAllBicicletas() {
+    return bicicletaRepository.findAll().stream().map(this::mapToDto).collect(Collectors.toList());
+  }
 
-    // CRUD
-    public List<BicicletaDto> getAllBicicletas() {
-        return bicicletaRepository.findAll().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+  public BicicletaDto getBicicletaById(Long id) {
+    Bicicleta b =
+        bicicletaRepository.findById(id).orElseThrow(() -> new BicicletaNotFoundException(id));
+    return mapToDto(b);
+  }
+
+  public List<BicicletaDto> getBicicletasByEstado(EstadoBicicleta estado) {
+    return bicicletaRepository.findByEstado(estado).stream()
+        .map(this::mapToDto)
+        .collect(Collectors.toList());
+  }
+
+  @Transactional
+  public BicicletaDto changeEstado(Long bicicletaId, EstadoBicicleta novoEstado) {
+    // Usar lock pessimista para evitar modificações concorrentes
+    Bicicleta b =
+        bicicletaRepository
+            .findByIdWithLock(bicicletaId)
+            .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+
+    // Verificar se o estado da bicicleta nao eh EM_USO ou EM_MANUTENCAO
+    if (b.getEstado() == EstadoBicicleta.EM_USO && novoEstado == EstadoBicicleta.EM_MANUTENCAO) {
+      throw new IllegalStateException(
+          "Não é possível colocar a bicicleta "
+              + bicicletaId
+              + " em manutenção enquanto está EM_USO.");
     }
 
-    public BicicletaDto getBicicletaById(Long id) {
-        Bicicleta b = bicicletaRepository.findById(id)
-                .orElseThrow(() -> new BicicletaNotFoundException(id));
-        return mapToDto(b);
+    b.setEstado(novoEstado);
+    bicicletaRepository.save(b);
+
+    return mapToDto(b);
+  }
+
+  @Transactional
+  public BicicletaDto createBicicleta(BicicletaDto dto) {
+
+    // Verificar se o estado da bicicleta nao eh EM_USO ou EM_MANUTENCAO
+    if (dto.getEstado() == EstadoBicicleta.EM_USO
+        || dto.getEstado() == EstadoBicicleta.EM_MANUTENCAO) {
+      throw new IllegalArgumentException(
+          "Não é possível criar uma bicicleta com estado "
+              + dto.getEstado()
+              + ". Deve iniciar como DISPONIVEL.");
     }
 
-    public List<BicicletaDto> getBicicletasByEstado(EstadoBicicleta estado) {
-        return bicicletaRepository.findByEstado(estado).stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+    // Criar a bicicleta
+    Bicicleta b = new Bicicleta();
+    b.setModelo(dto.getModelo());
+    b.setEstado(dto.getEstado());
+
+    // Se o DTO incluir uma estação, associar a bicicleta
+    if (dto.getEstacaoAssociadaId() != null) {
+      Estacao estacao =
+          estacaoRepository
+              .findById(dto.getEstacaoAssociadaId())
+              .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAssociadaId()));
+
+      // Verificar capacidade da estação
+      long bicicletasNaEstacao =
+          estacao.getBicicletas().stream()
+              .filter(
+                  bike ->
+                      bike.getEstacaoAssociada() != null
+                          && bike.getEstacaoAssociada().getId().equals(estacao.getId()))
+              .count();
+
+      if (bicicletasNaEstacao >= estacao.getCapacidadeMaxima()) {
+        throw new IllegalStateException(
+            "Não é possível adicionar bicicleta à estação "
+                + estacao.getNome()
+                + ". Capacidade máxima atingida ("
+                + estacao.getCapacidadeMaxima()
+                + ").");
+      }
+
+      // Associar a bicicleta à estação
+      b.setEstacaoAssociada(estacao);
     }
 
-    @Transactional
-    public BicicletaDto changeEstado(Long bicicletaId, EstadoBicicleta novoEstado) {
-        Bicicleta b = bicicletaRepository.findById(bicicletaId)
-                .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+    // Salvar a bicicleta
+    Bicicleta saved = bicicletaRepository.save(b);
 
-        // Verificar se o estado da bicicleta nao eh EM_USO ou EM_MANUTENCAO
-        if (b.getEstado() == EstadoBicicleta.EM_USO && novoEstado == EstadoBicicleta.EM_MANUTENCAO) {
-            throw new IllegalStateException(
-                    "Não é possível colocar a bicicleta " + bicicletaId +
-                            " em manutenção enquanto está EM_USO."
-            );
-        }
+    return mapToDto(saved);
+  }
 
-        b.setEstado(novoEstado);
-        bicicletaRepository.save(b);
+  @Transactional
+  public BicicletaDto moverBicicleta(Long bId, Long estacaoId) {
+    // Usar lock pessimista para evitar modificações concorrentes
+    Bicicleta b =
+        bicicletaRepository
+            .findByIdWithLock(bId)
+            .orElseThrow(() -> new BicicletaNotFoundException(bId));
 
-        return mapToDto(b);
+    // If estacaoId null, remove from current station
+    if (estacaoId == null) {
+      b.setEstacaoAssociada(null);
+      bicicletaRepository.save(b);
+      return mapToDto(b);
     }
 
-    @Transactional
-    public BicicletaDto createBicicleta(BicicletaDto dto) {
+    Estacao estacao =
+        estacaoRepository
+            .findById(estacaoId)
+            .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
 
-        // Verificar se o estado da bicicleta nao eh EM_USO ou EM_MANUTENCAO
-        if (dto.getEstado() == EstadoBicicleta.EM_USO || dto.getEstado() == EstadoBicicleta.EM_MANUTENCAO) {
-            throw new IllegalArgumentException(
-                    "Não é possível criar uma bicicleta com estado " + dto.getEstado() +
-                            ". Deve iniciar como DISPONIVEL."
-            );
-        }
+    // Verificar capacidade da estação
+    long bicicletasNaEstacao =
+        estacao.getBicicletas().stream()
+            .filter(
+                bike ->
+                    bike.getEstacaoAssociada() != null
+                        && bike.getEstacaoAssociada().getId().equals(estacao.getId()))
+            .count();
 
-        // Criar a bicicleta
-        Bicicleta b = new Bicicleta();
-        b.setModelo(dto.getModelo());
-        b.setEstado(dto.getEstado());
-
-        // Se o DTO incluir uma estação, associar a bicicleta
-        if (dto.getEstacaoAssociadaId() != null) {
-            Estacao estacao = estacaoRepository.findById(dto.getEstacaoAssociadaId())
-                    .orElseThrow(() -> new EstacaoNotFoundException(dto.getEstacaoAssociadaId()));
-
-            // Verificar capacidade da estação
-            long bicicletasNaEstacao = estacao.getBicicletas().stream()
-                    .filter(bike -> bike.getEstacaoAssociada() != null &&
-                            bike.getEstacaoAssociada().getId().equals(estacao.getId()))
-                    .count();
-
-            if (bicicletasNaEstacao >= estacao.getCapacidadeMaxima()) {
-                throw new IllegalStateException(
-                        "Não é possível adicionar bicicleta à estação " + estacao.getNome() +
-                                ". Capacidade máxima atingida (" + estacao.getCapacidadeMaxima() + ")."
-                );
-            }
-
-            // Associar a bicicleta à estação
-            b.setEstacaoAssociada(estacao);
-        }
-
-        // Salvar a bicicleta
-        Bicicleta saved = bicicletaRepository.save(b);
-
-        return mapToDto(saved);
+    if (bicicletasNaEstacao >= estacao.getCapacidadeMaxima()) {
+      throw new IllegalStateException(
+          "Não é possível mover a bicicleta para a estação "
+              + estacao.getNome()
+              + ". Capacidade máxima atingida.");
     }
 
+    // Associar bicicleta à estação
+    b.setEstacaoAssociada(estacao);
+    bicicletaRepository.save(b);
 
-    @Transactional
-    public BicicletaDto moverBicicleta(Long bId, Long estacaoId) {
+    return mapToDto(b);
+  }
 
-        Bicicleta b = bicicletaRepository.findById(bId)
-                .orElseThrow(() -> new BicicletaNotFoundException(bId));
-
-        // If estacaoId null, remove from current station
-        if (estacaoId == null) {
-            b.setEstacaoAssociada(null);
-            bicicletaRepository.save(b);
-            return mapToDto(b);
-        }
-
-        Estacao estacao = estacaoRepository.findById(estacaoId)
-                .orElseThrow(() -> new EstacaoNotFoundException(estacaoId));
-
-        // Verificar capacidade da estação
-        long bicicletasNaEstacao = estacao.getBicicletas().stream()
-                .filter(bike -> bike.getEstacaoAssociada() != null &&
-                        bike.getEstacaoAssociada().getId().equals(estacao.getId()))
-                .count();
-
-        if (bicicletasNaEstacao >= estacao.getCapacidadeMaxima()) {
-            throw new IllegalStateException(
-                    "Não é possível mover a bicicleta para a estação " + estacao.getNome() +
-                            ". Capacidade máxima atingida."
-            );
-        }
-
-        // Associar bicicleta à estação
-        b.setEstacaoAssociada(estacao);
-        bicicletaRepository.save(b);
-
-        return mapToDto(b);
+  // Mapping
+  public BicicletaDto mapToDto(Bicicleta b) {
+    Long estacaoAssociadaId;
+    if (b.getEstacaoAssociada() != null) {
+      estacaoAssociadaId = b.getEstacaoAssociada().getId();
+    } else {
+      estacaoAssociadaId = null;
     }
 
+    List<Long> manutencoesIds =
+        b.getManutencoes().stream().map(Manutencao::getId).collect(Collectors.toList());
 
-    // Mapping
-    public BicicletaDto mapToDto(Bicicleta b) {
-        Long estacaoAssociadaId;
-        if (b.getEstacaoAssociada() != null) {
-            estacaoAssociadaId = b.getEstacaoAssociada().getId();
-        } else {
-            estacaoAssociadaId = null;
-        }
+    return new BicicletaDto(
+        b.getId(), b.getModelo(), b.getEstado(), estacaoAssociadaId, manutencoesIds);
+  }
 
-        List<Long> manutencoesIds = b.getManutencoes()
-                .stream()
-                .map(Manutencao::getId)
-                .collect(Collectors.toList());
-
-        return new BicicletaDto(
-                b.getId(),
-                b.getModelo(),
-                b.getEstado(),
-                estacaoAssociadaId,
-                manutencoesIds
-        );
-    }
-
-    public Bicicleta mapToEntity(BicicletaDto dto) {
-        Bicicleta b = new Bicicleta();
-        b.setId(dto.getId());
-        b.setModelo(dto.getModelo());
-        b.setEstado(dto.getEstado());
-        return b;
-    }
+  public Bicicleta mapToEntity(BicicletaDto dto) {
+    Bicicleta b = new Bicicleta();
+    b.setId(dto.getId());
+    b.setModelo(dto.getModelo());
+    b.setEstado(dto.getEstado());
+    return b;
+  }
 }

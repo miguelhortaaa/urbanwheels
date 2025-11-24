@@ -49,9 +49,10 @@ public class ManutencaoService {
 
     Admin admin = (Admin) utilizador;
 
+    // Usar lock pessimista para evitar modificações concorrentes
     Bicicleta b =
         bicicletaRepository
-            .findById(bicicletaId)
+            .findByIdWithLock(bicicletaId)
             .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
     // VERIFICAÇÃO ADICIONADA: A bicicleta deve estar DISPONIVEL para iniciar manutenção
@@ -106,9 +107,10 @@ public class ManutencaoService {
               + "Apenas administradores podem finalizar manutenções.");
     }
 
+    // Usar lock pessimista para evitar modificações concorrentes
     Bicicleta b =
         bicicletaRepository
-            .findById(bicicletaId)
+            .findByIdWithLock(bicicletaId)
             .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
     Manutencao manutencao =
