@@ -1,89 +1,140 @@
 package pt.ul.fc.css.urbanwheels.services;
 
 import java.time.LocalDateTime;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import pt.ul.fc.css.urbanwheels.dto.ManutencaoDto;
+import pt.ul.fc.css.urbanwheels.entities.Admin;
 import pt.ul.fc.css.urbanwheels.entities.Bicicleta;
 import pt.ul.fc.css.urbanwheels.entities.Manutencao;
+import pt.ul.fc.css.urbanwheels.entities.Utilizador;
 import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
 import pt.ul.fc.css.urbanwheels.exceptions.BicicletaNotFoundException;
+import pt.ul.fc.css.urbanwheels.exceptions.BusinessRuleException;
+import pt.ul.fc.css.urbanwheels.exceptions.UtilizadorNotFoundException;
+import pt.ul.fc.css.urbanwheels.repository.AdminRepository;
 import pt.ul.fc.css.urbanwheels.repository.BicicletaRepository;
 import pt.ul.fc.css.urbanwheels.repository.ManutencaoRepository;
+import pt.ul.fc.css.urbanwheels.repository.UtilizadorRepository;
 
 @Service
 public class ManutencaoService {
 
-    @Autowired
-    private ManutencaoRepository manutencaoRepository;
+  @Autowired private ManutencaoRepository manutencaoRepository;
 
-    @Autowired
-    private BicicletaRepository bicicletaRepository;
+  @Autowired private BicicletaRepository bicicletaRepository;
 
-    @Transactional
-    public ManutencaoDto iniciarManutencao(Long bicicletaId, String descricao, double custo) {
+  @Autowired private UtilizadorRepository utilizadorRepository;
 
-        Bicicleta b = bicicletaRepository.findById(bicicletaId)
-                .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+  @Autowired private AdminRepository adminRepository;
 
-        boolean isEmManutencao = manutencaoRepository
-            .findByBicicletaIdAndDataFimIsNull(bicicletaId)
-            .size() > 0;
+  @Transactional
+  public ManutencaoDto iniciarManutencao(
+      Long adminId, Long bicicletaId, String descricao, double custo) {
 
-        if (isEmManutencao) {
-            throw new IllegalStateException("A bicicleta " + bicicletaId +
-                    " já possui uma manutenção em curso.");
-        }
+    // Verificar se o utilizador existe e é um Admin
+    Utilizador utilizador =
+        utilizadorRepository
+            .findById(adminId)
+            .orElseThrow(() -> new UtilizadorNotFoundException(adminId));
 
-        // put bike in maintenance
-        b.setEstado(EstadoBicicleta.EM_MANUTENCAO);
-
-        Manutencao m = new Manutencao();
-        m.setDescricao(descricao);
-        m.setCusto(custo);
-        m.setDataInicio(LocalDateTime.now());
-        m.setBicicleta(b);
-
-        manutencaoRepository.save(m);
-
-        return mapToDto(m);
+    if (!(utilizador instanceof Admin)) {
+      throw new BusinessRuleException(
+          "O utilizador com id "
+              + adminId
+              + " não é um administrador. "
+              + "Apenas administradores podem registar manutenções.");
     }
 
-    @Transactional
-    public ManutencaoDto finalizarManutencao(Long bicicletaId) {
+    Admin admin = (Admin) utilizador;
 
-        Bicicleta b = bicicletaRepository.findById(bicicletaId)
-                .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+    Bicicleta b =
+        bicicletaRepository
+            .findById(bicicletaId)
+            .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
-        Manutencao manutencao = manutencaoRepository
-                .findTopByBicicletaIdOrderByDataInicioDesc(bicicletaId);
-
-        if (manutencao == null || manutencao.getDataFim() != null) {
-            throw new IllegalStateException(
-                "A bicicleta " + bicicletaId + " não possui manutenção em curso."
-            );
-        }
-
-        manutencao.setDataFim(LocalDateTime.now());
-        b.setEstado(EstadoBicicleta.DISPONIVEL);
-
-        manutencaoRepository.save(manutencao);
-
-        return mapToDto(manutencao);
+    // VERIFICAÇÃO ADICIONADA: A bicicleta deve estar DISPONIVEL para iniciar manutenção
+    if (b.getEstado() != EstadoBicicleta.DISPONIVEL) {
+      throw new BusinessRuleException(
+          "Não é possível iniciar manutenção na bicicleta "
+              + bicicletaId
+              + ". A bicicleta deve estar DISPONIVEL, mas está "
+              + b.getEstado()
+              + ".");
     }
 
+    // Verificar se já existe manutenção em curso
+    boolean isEmManutencao =
+        manutencaoRepository.findByBicicletaIdAndDataFimIsNull(bicicletaId).size() > 0;
 
-    public ManutencaoDto mapToDto(Manutencao m) {
-        return new ManutencaoDto(
-            m.getId(),
-            m.getDataInicio(),
-            m.getDataFim(),
-            m.getDescricao(),
-            m.getCusto(),
-            m.getBicicleta().getId()
-        );
+    if (isEmManutencao) {
+      throw new IllegalStateException(
+          "A bicicleta " + bicicletaId + " já possui uma manutenção em curso.");
     }
+
+    // Colocar bicicleta em manutenção
+    b.setEstado(EstadoBicicleta.EM_MANUTENCAO);
+
+    Manutencao m = new Manutencao();
+    m.setDescricao(descricao);
+    m.setCusto(custo);
+    m.setDataInicio(LocalDateTime.now());
+    m.setBicicleta(b);
+    m.setAdmin(admin);
+
+    manutencaoRepository.save(m);
+    bicicletaRepository.save(b);
+
+    return mapToDto(m);
+  }
+
+  @Transactional
+  public ManutencaoDto finalizarManutencao(Long adminId, Long bicicletaId) {
+
+    // Verificar se o utilizador existe e é um Admin
+    Utilizador utilizador =
+        utilizadorRepository
+            .findById(adminId)
+            .orElseThrow(() -> new UtilizadorNotFoundException(adminId));
+
+    if (!(utilizador instanceof Admin)) {
+      throw new BusinessRuleException(
+          "O utilizador com id "
+              + adminId
+              + " não é um administrador. "
+              + "Apenas administradores podem finalizar manutenções.");
+    }
+
+    Bicicleta b =
+        bicicletaRepository
+            .findById(bicicletaId)
+            .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+
+    Manutencao manutencao =
+        manutencaoRepository.findTopByBicicletaIdOrderByDataInicioDesc(bicicletaId);
+
+    if (manutencao == null || manutencao.getDataFim() != null) {
+      throw new IllegalStateException(
+          "A bicicleta " + bicicletaId + " não possui manutenção em curso.");
+    }
+
+    manutencao.setDataFim(LocalDateTime.now());
+    b.setEstado(EstadoBicicleta.DISPONIVEL);
+
+    manutencaoRepository.save(manutencao);
+    bicicletaRepository.save(b);
+
+    return mapToDto(manutencao);
+  }
+
+  public ManutencaoDto mapToDto(Manutencao m) {
+    return new ManutencaoDto(
+        m.getId(),
+        m.getDataInicio(),
+        m.getDataFim(),
+        m.getDescricao(),
+        m.getCusto(),
+        m.getBicicleta().getId());
+  }
 }
