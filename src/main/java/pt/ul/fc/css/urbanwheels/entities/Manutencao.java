@@ -1,13 +1,7 @@
 package pt.ul.fc.css.urbanwheels.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
-
 
 @Entity
 public class Manutencao {
@@ -17,25 +11,28 @@ public class Manutencao {
     private Long id;
 
     private LocalDateTime dataInicio;
-
     private LocalDateTime dataFim;
-
     private String descricao;
-
     private double custo;
 
     @ManyToOne
     @JoinColumn(name = "bicicleta_id")
     private Bicicleta bicicleta;
 
+    @ManyToOne
+    @JoinColumn(name = "admin_id")
+    private Admin admin;
+
     public Manutencao() {}
 
-    public Manutencao(LocalDateTime dataInicio, LocalDateTime dataFim, String descricao, double custo, Bicicleta bicicleta) {
+    public Manutencao(LocalDateTime dataInicio, LocalDateTime dataFim, String descricao,
+                      double custo, Bicicleta bicicleta, Admin admin) {
         this.dataInicio = dataInicio;
         this.dataFim = dataFim;
         this.descricao = descricao;
         this.custo = custo;
         this.bicicleta = bicicleta;
+        this.admin = admin;
     }
 
     // Getters e Setters
@@ -56,6 +53,10 @@ public class Manutencao {
 
     public Bicicleta getBicicleta() { return bicicleta; }
     public void setBicicleta(Bicicleta bicicleta) { this.bicicleta = bicicleta; }
+
+    public Admin getAdmin() { return admin; }
+    public void setAdmin(Admin admin) { this.admin = admin; }
+
 
     // Methods
     public boolean isEmCurso() {
