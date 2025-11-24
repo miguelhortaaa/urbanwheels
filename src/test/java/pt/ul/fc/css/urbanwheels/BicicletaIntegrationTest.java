@@ -1,12 +1,9 @@
 package pt.ul.fc.css.urbanwheels;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.hamcrest.Matchers.*;
-
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,10 +11,17 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import pt.ul.fc.css.urbanwheels.dto.BicicletaDto;
-import pt.ul.fc.css.urbanwheels.entities.Estacao;
 import pt.ul.fc.css.urbanwheels.entities.Bicicleta;
+import pt.ul.fc.css.urbanwheels.entities.Estacao;
 import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
 import pt.ul.fc.css.urbanwheels.repository.BicicletaRepository;
 import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;

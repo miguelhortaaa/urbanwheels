@@ -30,9 +30,7 @@ public class EstacaoService {
     // obtém lista de todas as estações
     public List<EstacaoDto> getAllEstacoes() {
         List<Estacao> estacoes = estacaoRepository.findAll(); 
-        return estacoes.stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
+        return estacoes.stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
     // obtém estação por id
@@ -62,9 +60,7 @@ public class EstacaoService {
     // métodos auxiliares de mapeamento entre entidade e DTO
 
     private EstacaoDto mapToDto(Estacao e) {
-        List<Long> bicicletaIds = e.getBicicletas().stream()
-                .map(b -> b.getId())
-                .collect(Collectors.toList());
+        List<Long> bicicletaIds = e.getBicicletas().stream().map(b -> b.getId()).collect(Collectors.toList());
 
         return new EstacaoDto(
                 e.getId(),
