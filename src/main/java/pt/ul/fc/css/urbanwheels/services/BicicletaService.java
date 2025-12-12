@@ -156,6 +156,40 @@ public class BicicletaService {
     return mapToDto(b);
   }
 
+  @Transactional
+  public BicicletaDto reservarBicicleta(Long bicicletaId) {
+      Bicicleta b = bicicletaRepository
+          .findByIdWithLock(bicicletaId)
+          .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+
+      if (b.getEstado() != EstadoBicicleta.DISPONIVEL) {
+          throw new IllegalStateException(
+              "Não é possível reservar a bicicleta " + bicicletaId + ". Estado atual: " + b.getEstado());
+      }
+
+      b.setEstado(EstadoBicicleta.RESERVADA);
+      bicicletaRepository.save(b);
+
+      return mapToDto(b);
+  }
+
+  @Transactional
+  public BicicletaDto cancelarReserva(Long bicicletaId) {
+      Bicicleta b = bicicletaRepository
+          .findByIdWithLock(bicicletaId)
+          .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
+
+      if (b.getEstado() != EstadoBicicleta.RESERVADA) {
+          throw new IllegalStateException(
+              "Só é possível cancelar reserva se a bicicleta estiver RESERVADA. Estado atual: " + b.getEstado());
+      }
+
+      b.setEstado(EstadoBicicleta.DISPONIVEL);
+      bicicletaRepository.save(b);
+
+      return mapToDto(b);
+  }
+
   // Mapping
   public BicicletaDto mapToDto(Bicicleta b) {
     Long estacaoAssociadaId;
