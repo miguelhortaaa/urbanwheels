@@ -83,4 +83,24 @@ public class BicicletaController {
         BicicletaDto moved = bicicletaService.moverBicicleta(id, estacaoId);
         return ResponseEntity.ok(moved);
     }
+
+
+    // Reservar bicicleta
+    @PatchMapping("/{id}/reservar")
+    @ApiOperation(value = "Reservar bicicleta", notes = "Altera o estado de uma bicicleta de DISPONIVEL para RESERVADA.")
+    public ResponseEntity<BicicletaDto> reservar(@PathVariable Long id) {
+        BicicletaDto dto = bicicletaService.reservarBicicleta(id);
+        return ResponseEntity.ok(dto);
+    }
+
+
+    // Cancelar reserva
+    @PatchMapping("/{id}/cancelar")
+    @ApiOperation(value = "Cancelar reserva", notes = "Altera o estado de uma bicicleta de RESERVADA para DISPONIVEL.")
+    public ResponseEntity<BicicletaDto> cancelarReserva(@PathVariable Long id) {
+        BicicletaDto dto = bicicletaService.cancelarReserva(id);
+        return ResponseEntity.ok(dto);
+    }
+
+
 }
