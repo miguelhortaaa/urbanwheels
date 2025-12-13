@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Estação</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<h1>Nova Estação</h1>
+
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<form th:action="@{/web/estacoes}" method="post">
+
+    <p>
+        <label>Nome:</label><br>
+        <input type="text" name="nome" th:value="${nome}">
+    </p>
+    <!-- Step necessário para as coordenadas serem do tipo ex : 40.678912 -->
+    <p>
+        <label>Latitude:</label><br>
+        <input type="number" step="0.000001" name="latitude" th:value="${latitude}">
+    </p>
+
+    <p>
+        <label>Longitude:</label><br>
+        <input type="number" step="0.000001" name="longitude" th:value="${longitude}">
+    </p>
+
+    <p>
+        <label>Capacidade Máxima:</label><br>
+        <input type="number" name="capacidadeMaxima" th:value="${capacidadeMaxima}">
+    </p>
+
+    <p>
+        <input type="submit" value="Criar">
+        <a href="/web/estacoes">Cancelar</a>
+    </p>
+
+</form>
+
+</body>
+</html>
