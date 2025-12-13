@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes da Viagem</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Detalhes da Viagem</h1>
+
+<p><strong>ID:</strong> <span th:text="${viagem.id}"></span></p>
+<p><strong>Cliente:</strong> <span th:text="${viagem.clienteId}"></span></p>
+<p><strong>Bicicleta:</strong> <span th:text="${viagem.bicicletaId}"></span></p>
+
+<p><strong>Estação Origem:</strong>
+    <span th:text="${viagem.estacaoOrigemId}"></span>
+</p>
+
+<p><strong>Estação Destino:</strong>
+    <span th:text="${viagem.estacaoDestinoId} ?: '—'"></span>
+</p>
+
+<p><strong>Início:</strong>
+    <span th:text="${viagem.inicioViagem}"></span>
+</p>
+
+<p><strong>Fim:</strong>
+    <span th:text="${viagem.fimViagem} ?: 'Em curso'"></span>
+</p>
+
+<p>
+    <a href="/web/viagens">Voltar</a>
+</p>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Viagens</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Viagens</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Bicicleta</th>
+            <th>Origem</th>
+            <th>Destino</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="v : ${viagens}">
+            <td th:text="${v.id}"></td>
+            <td th:text="${v.clienteId}"></td>
+            <td th:text="${v.bicicletaId}"></td>
+            <td th:text="${v.estacaoOrigemId}"></td>
+            <td th:text="${v.estacaoDestinoId} ?: '—'"></td>
+            <td>
+                <a th:href="@{'/web/viagens/' + ${v.id}}">Detalhes</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="/web/home">Voltar</a>
+</p>
+
+</body>
+</html>
