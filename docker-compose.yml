@@ -27,6 +27,8 @@ services:
       - pgserver
     networks:
       - dbnet
+    environment:
+    - SPRING_PROFILES_ACTIVE=docker
     ports:
       - "8080:8080"
 
