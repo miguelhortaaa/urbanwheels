@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Estações</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<h1>Estações</h1>
+
+<p th:if="${message}" class="message" th:text="${message}"></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Capacidade Máxima</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="e : ${estacoes}">
+            <td th:text="${e.nome}"></td>
+            <td th:text="${e.latitude}"></td>
+            <td th:text="${e.longitude}"></td>
+            <td th:text="${e.capacidadeMaxima}"></td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="/web/estacoes/new">Adicionar Estação</a>
+</p>
+
+<p>
+    <a href="/">Voltar</a>
+</p>
+
+</body>
+</html>
