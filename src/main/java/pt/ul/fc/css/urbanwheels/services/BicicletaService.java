@@ -23,20 +23,27 @@ public class BicicletaService {
   @Autowired private EstacaoRepository estacaoRepository;
 
   // CRUD
+  @Transactional(readOnly = true)
   public List<BicicletaDto> getAllBicicletas() {
-    return bicicletaRepository.findAll().stream().map(this::mapToDto).collect(Collectors.toList());
+    // Inicializar a coleção manutencoes com fetch join ou acessando size()
+    List<Bicicleta> bicicletas = bicicletaRepository.findAll();
+    bicicletas.forEach(b -> b.getManutencoes().size()); // força carregamento
+    return bicicletas.stream().map(this::mapToDto).collect(Collectors.toList());
   }
 
+  @Transactional(readOnly = true)
   public BicicletaDto getBicicletaById(Long id) {
     Bicicleta b =
         bicicletaRepository.findById(id).orElseThrow(() -> new BicicletaNotFoundException(id));
+    b.getManutencoes().size(); // inicializa coleção
     return mapToDto(b);
   }
 
+  @Transactional(readOnly = true)
   public List<BicicletaDto> getBicicletasByEstado(EstadoBicicleta estado) {
-    return bicicletaRepository.findByEstado(estado).stream()
-        .map(this::mapToDto)
-        .collect(Collectors.toList());
+    List<Bicicleta> bicicletas = bicicletaRepository.findByEstado(estado);
+    bicicletas.forEach(b -> b.getManutencoes().size());
+    return bicicletas.stream().map(this::mapToDto).collect(Collectors.toList());
   }
 
   @Transactional
@@ -57,7 +64,7 @@ public class BicicletaService {
 
     b.setEstado(novoEstado);
     bicicletaRepository.save(b);
-
+    b.getManutencoes().size(); // inicializa antes de mapear
     return mapToDto(b);
   }
 
@@ -109,7 +116,7 @@ public class BicicletaService {
 
     // Salvar a bicicleta
     Bicicleta saved = bicicletaRepository.save(b);
-
+    saved.getManutencoes().size(); // inicializa coleção antes do DTO
     return mapToDto(saved);
   }
 
@@ -125,6 +132,7 @@ public class BicicletaService {
     if (estacaoId == null) {
       b.setEstacaoAssociada(null);
       bicicletaRepository.save(b);
+      b.getManutencoes().size();
       return mapToDto(b);
     }
 
@@ -152,7 +160,7 @@ public class BicicletaService {
     // Associar bicicleta à estação
     b.setEstacaoAssociada(estacao);
     bicicletaRepository.save(b);
-
+    b.getManutencoes().size();
     return mapToDto(b);
   }
 
@@ -169,7 +177,7 @@ public class BicicletaService {
 
       b.setEstado(EstadoBicicleta.RESERVADA);
       bicicletaRepository.save(b);
-
+      b.getManutencoes().size();
       return mapToDto(b);
   }
 
@@ -186,7 +194,7 @@ public class BicicletaService {
 
       b.setEstado(EstadoBicicleta.DISPONIVEL);
       bicicletaRepository.save(b);
-
+      b.getManutencoes().size();
       return mapToDto(b);
   }
 
