@@ -54,11 +54,11 @@ public class ViagemService {
             .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
     // Verificar se a bicicleta está disponível
-    if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
+    if (bicicleta.getEstado() != EstadoBicicleta.RESERVADA) {
       throw new BusinessRuleException(
           "A bicicleta "
               + bicicletaId
-              + " não está disponível. Estado atual: "
+              + " não está reservada. Estado atual: "
               + bicicleta.getEstado());
     }
 

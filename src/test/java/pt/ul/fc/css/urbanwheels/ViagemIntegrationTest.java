@@ -88,6 +88,8 @@ public class ViagemIntegrationTest {
 
   @Test
   void testLevantarBicicleta() throws Exception {
+    reservarBicicleta(bicicleta.getId());
+
     mockMvc
         .perform(
             post("/api/viagens/levantar")
@@ -105,6 +107,8 @@ public class ViagemIntegrationTest {
 
   @Test
   void testEntregarBicicleta() throws Exception {
+    reservarBicicleta(bicicleta.getId());
+
     // Primeiro levantar a bicicleta
     mockMvc
         .perform(
@@ -140,7 +144,7 @@ public class ViagemIntegrationTest {
                 .param("estacaoId", estacao1.getId().toString())
                 .contentType(MediaType.APPLICATION_JSON))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.message", containsString("não está disponível")));
+        .andExpect(jsonPath("$.message", containsString("não está reservada")));
   }
 
   @Test
@@ -156,11 +160,13 @@ public class ViagemIntegrationTest {
                 .param("estacaoId", estacao1.getId().toString())
                 .contentType(MediaType.APPLICATION_JSON))
         .andExpect(status().isBadRequest())
-        .andExpect(jsonPath("$.message", containsString("não está disponível")));
+        .andExpect(jsonPath("$.message", containsString("não está reservada")));
   }
 
   @Test
   void testLevantarBicicletaQuandoClienteTemViagemEmCurso() throws Exception {
+    reservarBicicleta(bicicleta.getId());
+
     // Criar uma viagem em curso para o cliente
     Viagem viagemEmCurso = new Viagem(LocalDateTime.now(), cliente1, bicicleta, estacao1);
     viagemRepository.save(viagemEmCurso);
@@ -188,6 +194,8 @@ public class ViagemIntegrationTest {
       Bicicleta bike = new Bicicleta("Bike " + i, EstadoBicicleta.DISPONIVEL, estacao2, List.of());
       bicicletaRepository.save(bike);
     }
+
+    reservarBicicleta(bicicleta.getId());
 
     // Levantar uma bicicleta
     mockMvc
@@ -270,6 +278,8 @@ public class ViagemIntegrationTest {
 
   @Test
   void testDoisUtilizadoresTentamLevantarMesmaBicicletaSimultaneamente() throws Exception {
+    reservarBicicleta(bicicleta.getId());
+
     int numThreads = 5;
     ExecutorService executor = Executors.newFixedThreadPool(numThreads);
     CountDownLatch latch = new CountDownLatch(numThreads);
@@ -336,6 +346,8 @@ public class ViagemIntegrationTest {
     Admin admin = new Admin("Admin Teste", "admin_" + System.currentTimeMillis() + "@example.com");
     utilizadorRepository.save(admin);
 
+    reservarBicicleta(bicicleta.getId());
+
     // Cliente levanta a bicicleta
     mockMvc
         .perform(
@@ -358,4 +370,14 @@ public class ViagemIntegrationTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message", containsString("deve estar DISPONIVEL")));
   }
+
+  // Para ser mais facil de reservar bicicletas
+  private void reservarBicicleta(Long bicicletaId) throws Exception {
+    mockMvc
+        .perform(
+            patch("/api/bicicletas/{id}/reservar", bicicletaId)
+                .contentType(MediaType.APPLICATION_JSON))
+        .andExpect(status().isOk());
+  }
+
 }
