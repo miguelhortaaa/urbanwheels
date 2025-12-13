@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Detalhes da Estação</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Detalhes da Estação</h1>
+
+<p><strong>Nome:</strong> <span th:text="${estacao.nome}"></span></p>
+<p><strong>Latitude:</strong> <span th:text="${estacao.latitude}"></span></p>
+<p><strong>Longitude:</strong> <span th:text="${estacao.longitude}"></span></p>
+<p><strong>Capacidade Máxima:</strong> <span th:text="${estacao.capacidadeMaxima}"></span></p>
+
+<h2>Bicicletas</h2>
+
+<p th:if="${#lists.isEmpty(estacao.bicicletasIds)}">
+  Sem bicicletas nesta estação.
+</p>
+
+<ul th:if="${!#lists.isEmpty(estacao.bicicletasIds)}">
+  <li th:each="bid : ${estacao.bicicletasIds}">
+    Bicicleta ID: <span th:text="${bid}"></span>
+  </li>
+</ul>
+
+<p>
+  <a href="/web/estacoes">Voltar</a>
+</p>
+
+</body>
+</html>
