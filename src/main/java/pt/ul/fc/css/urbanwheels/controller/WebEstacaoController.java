@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.client.RestClientResponseException;
 
 import pt.ul.fc.css.urbanwheels.dto.EstacaoDto;
 
@@ -81,5 +83,29 @@ public class WebEstacaoController {
     }
 
 
+    // detalhes de uma estação
+    @GetMapping("/web/estacoes/{id}")
+    public String showEstacaoDetails(@PathVariable("id") long id, Model model, RedirectAttributes redirectAttributes) {
+        try {
+            EstacaoDto estacao = restTemplate.getForObject("/api/estacoes/" + id, EstacaoDto.class);
+
+            if (estacao == null) {
+                redirectAttributes.addFlashAttribute("error", "Estação não encontrada.");
+                return "redirect:/web/estacoes";
+            }
+
+            model.addAttribute("estacao", estacao);
+            return "estacao-details";
+
+        } catch (RestClientResponseException ex) {
+            // para casos 404/400/500 seren distingidos
+            redirectAttributes.addFlashAttribute("error", ex.getResponseBodyAsString() != null && !ex.getResponseBodyAsString().isBlank()? ex.getResponseBodyAsString():
+             "Erro ao obter detalhes da estação.");
+            return "redirect:/web/estacoes";
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("error", "Erro inesperado ao obter detalhes da estação.");
+            return "redirect:/web/estacoes";
+        }
+    }
 
 }
