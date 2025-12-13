@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes da Bicicleta</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Detalhes da Bicicleta</h1>
+
+<p><strong>ID:</strong> <span th:text="${bicicleta.id}"></span></p>
+<p><strong>Modelo:</strong> <span th:text="${bicicleta.modelo}"></span></p>
+<p><strong>Estado:</strong> <span th:text="${bicicleta.estado}"></span></p>
+<p><strong>Estação Associada:</strong>
+    <span th:if="${bicicleta.estacaoAssociadaId != null}">
+        <a th:href="@{'/web/estacoes/' + ${bicicleta.estacaoAssociadaId}}"
+           th:text="${bicicleta.estacaoAssociadaId}">
+        </a>
+    </span>
+    <span th:if="${bicicleta.estacaoAssociadaId == null}">—</span>
+</p>
+
+
+<h2>Manutenções</h2>
+
+<p th:if="${bicicleta.manutencoesId == null or #lists.isEmpty(bicicleta.manutencoesId)}">
+    Sem manutenções registadas.
+</p>
+
+<ul th:if="${bicicleta.manutencoesId != null and !#lists.isEmpty(bicicleta.manutencoesId)}">
+    <li th:each="m : ${bicicleta.manutencoesId}">
+        Manutenção ID: <span th:text="${m}"></span>
+    </li>
+</ul>
+
+<h3>Operações</h3>
+
+<p th:if="${bicicleta.estado.name() == 'DISPONIVEL'}">
+    <a th:href="@{'/web/manutencoes/new?bicicletaId=' + ${bicicleta.id}}">
+        Iniciar Manutenção
+    </a>
+</p>
+
+<form th:if="${bicicleta.estado.name() == 'EM_MANUTENCAO'}"
+      th:action="@{/web/manutencoes/finalizar}" method="post">
+
+    <input type="hidden" name="bicicletaId" th:value="${bicicleta.id}">
+    <input type="hidden" name="adminId" value="1">
+    <button type="submit">Finalizar Manutenção</button>
+</form>
+
+
+<p>
+    <a href="/web/bicicletas">Voltar</a>
+</p>
+
+</body>
+</html>

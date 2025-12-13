@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bicicletas</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Bicicletas</h1>
+
+<p th:if="${message}" class="message" th:text="${message}"></p>
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<form method="get" th:action="@{/web/bicicletas}">
+    <label>Filtrar por estado:</label>
+    <select name="estado">
+        <option value="">-- Todos --</option>
+        <option th:each="e : ${estados}"
+                th:value="${e}"
+                th:text="${e}"
+                th:selected="${e == estadoSelecionado}">
+        </option>
+    </select>
+    <button type="submit">Filtrar</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Modelo</th>
+            <th>Estado</th>
+            <th>Estação</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="b : ${bicicletas}">
+            <td th:text="${b.id}"></td>
+            <td th:text="${b.modelo}"></td>
+            <td th:text="${b.estado}"></td>
+            <td th:text="${b.estacaoAssociadaId} ?: '—'"></td>
+            <td>
+                <a th:href="@{'/web/bicicletas/' + ${b.id}}">Detalhes</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="/web/bicicletas/new">Adicionar Bicicleta</a>
+</p>
+
+<p>
+    <a href="/web/home">Voltar</a>
+</p>
+
+</body>
+</html>
