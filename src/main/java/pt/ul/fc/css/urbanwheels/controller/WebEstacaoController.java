@@ -11,7 +11,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -69,8 +68,16 @@ public class WebEstacaoController {
 
         } catch (IllegalArgumentException ex) {
             model.addAttribute("error", ex.getMessage());
+            repopulateForm(model, nome, latitude, longitude, capacidadeMaxima);
             return "estacao-form";
         }
+    }
+    // Helper para repopular o formulário em caso de erro
+    private void repopulateForm(Model model, String nome, double latitude, double longitude, int capacidadeMaxima) {
+        model.addAttribute("nome", nome);
+        model.addAttribute("latitude", latitude);
+        model.addAttribute("longitude", longitude);
+        model.addAttribute("capacidadeMaxima", capacidadeMaxima);
     }
 
 
