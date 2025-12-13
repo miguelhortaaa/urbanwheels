@@ -43,7 +43,7 @@ public class WebEstacaoController {
     }
 
     // criar nova estação
-    @PostMapping("/web/estacoes/new")
+    @PostMapping("/web/estacoes")
     public String createEstacao(@RequestParam("nome") String nome,
                                 @RequestParam("latitude") double latitude,
                                 @RequestParam("longitude") double longitude,
@@ -66,7 +66,7 @@ public class WebEstacaoController {
             redirectAttributes.addFlashAttribute("message", "Estação criada com sucesso.");
             return "redirect:/web/estacoes";
 
-        } catch (IllegalArgumentException ex) {
+        } catch (Exception ex) {
             model.addAttribute("error", ex.getMessage());
             repopulateForm(model, nome, latitude, longitude, capacidadeMaxima);
             return "estacao-form";
