@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Home</title>
+</head>
+<body>
+    <h1>Bem-vindo, <span th:text="${adminEmail}">Admin</span>!</h1>
+
+    <ul>
+        <li><a th:href="@{/web/estacoes}">Gestão de Estações</a></li>
+        <li><a th:href="@{/web/bicicletas}">Gestão de Bicicletas</a></li>
+        <li><a th:href="@{/web/viagens}">Gestão de Viagens</a></li>
+    </ul>
+
+    <form th:action="@{/web/logout}" method="get">
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>
