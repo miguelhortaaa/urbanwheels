@@ -18,15 +18,19 @@
             <th>Latitude</th>
             <th>Longitude</th>
             <th>Capacidade Máxima</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
-        <tr th:each="e : ${estacoes}">
-            <td th:text="${e.nome}"></td>
-            <td th:text="${e.latitude}"></td>
-            <td th:text="${e.longitude}"></td>
-            <td th:text="${e.capacidadeMaxima}"></td>
-        </tr>
+    <tr th:each="e : ${estacoes}">
+        <td th:text="${e.nome}"></td>
+        <td th:text="${e.latitude}"></td>
+        <td th:text="${e.longitude}"></td>
+        <td th:text="${e.capacidadeMaxima}"></td>
+        <td>
+        <a th:href="@{'/web/estacoes/' + ${e.id}}">Detalhes</a>
+        </td>
+    </tr>
     </tbody>
 </table>
 
