@@ -24,12 +24,14 @@ public class EstacaoService {
   // private BicicletaService bicicletaService;
 
   // obtém lista de todas as estações
+  @Transactional(readOnly = true)
   public List<EstacaoDto> getAllEstacoes() {
     List<Estacao> estacoes = estacaoRepository.findAll();
     return estacoes.stream().map(this::mapToDto).collect(Collectors.toList());
   }
 
   // obtém estação por id
+  @Transactional(readOnly = true)
   public EstacaoDto getEstacaoById(Long id) {
     Estacao estacao =
         estacaoRepository.findById(id).orElseThrow(() -> new EstacaoNotFoundException(id));

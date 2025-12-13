@@ -33,8 +33,8 @@ public class WebEstacaoController {
                 null,
                 new ParameterizedTypeReference<List<EstacaoDto>>() {}
         );
-
-        model.addAttribute("estacoes", resp.getBody());
+        List<EstacaoDto> estacoes = resp.getBody() != null ? resp.getBody() : List.of(); // linha do chat que serve para problema de null que pode acontecer ao inicializar a lista
+        model.addAttribute("estacoes", estacoes);
         return "estacoes";
     }
 
