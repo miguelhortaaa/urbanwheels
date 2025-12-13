@@ -22,8 +22,11 @@
 
 <ul th:if="${estacao.bicicletasIds != null and !#lists.isEmpty(estacao.bicicletasIds)}">
   <li th:each="bid : ${estacao.bicicletasIds}">
-    Bicicleta ID: <span th:text="${bid}"></span>
-  </li>
+    <a th:href="@{'/web/bicicletas/' + ${bid}}">
+        Bicicleta ID: <span th:text="${bid}"></span>
+    </a>
+</li>
+
 </ul>
 
 <p>
