@@ -21,11 +21,17 @@ public class ApiClient {
 
     HttpResponse<String> response =
         client.send(request, HttpResponse.BodyHandlers.ofString());
+    
+    
+        String body = response.body();
 
     if (response.statusCode() >= 400) {
-      throw new RuntimeException(response.body());
+      throw new RuntimeException("HTTP " + response.statusCode() + " -> " + body);
     }
-
+    System.out.println("GET " + path + " -> " + response.statusCode());
+    System.out.println(body);
     return mapper.readValue(response.body(), responseType);
   }
+
+  
 }
