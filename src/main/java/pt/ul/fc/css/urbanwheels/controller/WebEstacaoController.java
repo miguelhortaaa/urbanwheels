@@ -27,7 +27,7 @@ public class WebEstacaoController {
     @GetMapping("/web/estacoes")
     public String showEstacoes(Model model) {
         ResponseEntity<List<EstacaoDto>> resp = restTemplate.exchange(
-                "/api/estacos",
+                "/api/estacoes",
                 HttpMethod.GET,
                 null,
                 new ParameterizedTypeReference<List<EstacaoDto>>() {}
@@ -38,9 +38,41 @@ public class WebEstacaoController {
     }
 
     // formulário de criação de estações
-    @GetMapping("web/estacoes/new")
+    @GetMapping("/web/estacoes/new")
     public String showEstacaoForm(Model model) {
         return "estacao-form";
     }
+
+    // criar nova estação
+    @PostMapping("/web/estacoes/new")
+    public String createEstacao(@RequestParam("nome") String nome,
+                                @RequestParam("latitude") double latitude,
+                                @RequestParam("longitude") double longitude,
+                                @RequestParam("capacidadeMaxima") int capacidadeMaxima,
+                                RedirectAttributes redirectAttributes,
+                                Model model) {
+
+        try {
+            EstacaoDto dto = new EstacaoDto(
+                    null,
+                    nome,
+                    latitude,
+                    longitude,
+                    capacidadeMaxima,
+                    null 
+            );
+
+            restTemplate.postForEntity("/api/estacoes", dto, EstacaoDto.class);
+
+            redirectAttributes.addFlashAttribute("message", "Estação criada com sucesso.");
+            return "redirect:/web/estacoes";
+
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("error", ex.getMessage());
+            return "estacao-form";
+        }
+    }
+
+
 
 }
