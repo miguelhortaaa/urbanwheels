@@ -11,11 +11,11 @@
     </parent>
 
     <groupId>pt.ul.fc.css</groupId>
-    <artifactId>salesys</artifactId>
+    <artifactId>urbanWheels</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
-    <name>Springboot SaleSys</name>
-    <description>SaleSys usando Springboot</description>
+    <name>Springboot urbanWheels</name>
+    <description>urbanWheels usando Springboot</description>
 
 
     <properties>
