@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.urbanwheelsjavafx.controller.EntregaBicicletaController"
+      spacing="12" style="-fx-padding: 12;">
+
+    <Label text="Escolher estação para entrega" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <ComboBox fx:id="estacoesComboBox" promptText="Escolha a estação"/>
+    <Button text="Confirmar entrega" fx:id="btnConfirmar"/>
+    <Button text="Cancelar" fx:id="btnCancelar"/>
+    <Label fx:id="statusLabel" text="" style="-fx-text-fill: red;"/>
+</VBox>
