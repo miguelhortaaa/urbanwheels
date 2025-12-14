@@ -241,6 +241,17 @@ public class ViagemService {
     reservaService.cancelarReserva(clienteId);
   }
 
+  public List<ViagemDto> getViagensAtivas(Long clienteId) {
+    Cliente cliente = clienteRepository.findById(clienteId)
+        .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+
+    return viagemRepository.findByClienteAndFimViagemIsNull(cliente)
+            .stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+  }
+
+
   // Método de mapeamento
   private ViagemDto mapToDto(Viagem v) {
     return new ViagemDto(
