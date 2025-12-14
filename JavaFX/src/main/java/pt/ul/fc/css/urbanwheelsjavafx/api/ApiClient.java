@@ -143,6 +143,34 @@ public class ApiClient {
       return mapper.readValue(response.body(), ViagemDto.class);
   }
 
+  // ----------------- CONSULTAS CLIENTE -----------------
+  public static ReservaDto getReservaAtiva(Long clienteId) throws Exception {
+    HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create(BASE_URL + "/viagens/reservas/ativa?clienteId=" + clienteId))
+            .GET()
+            .build();
 
+    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+    if (response.statusCode() >= 400) {
+        throw new RuntimeException(response.body());
+    }
+
+    if (response.body() == null || response.body().isBlank()) {
+        return null; // Retorna null se não houver reserva
+    }
+
+    return mapper.readValue(response.body(), ReservaDto.class);
+  }
+
+
+  public static ViagemDto[] getViagensAtivas(Long clienteId) throws Exception {
+      // GET /viagens/ativas?clienteId=X
+      return get("/viagens/viagens/ativas?clienteId=" + clienteId, ViagemDto[].class);
+  }
  
+  public static ClienteDto getClienteById(Long id) throws Exception {
+    return get("/utilizadores/clientes/" + id, ClienteDto.class);
+  }
+
 }
