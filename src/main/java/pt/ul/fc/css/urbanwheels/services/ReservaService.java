@@ -218,5 +218,15 @@ public class ReservaService {
             reservaRepository.delete(reserva);
         }
     }
+
+    public ReservaDto getReservaAtiva(Long clienteId) {
+    Cliente cliente = clienteRepository.findById(clienteId)
+        .orElseThrow(() -> new UtilizadorNotFoundException(clienteId));
+
+    return reservaRepository.findByClienteAndBicicletaEstado(cliente, EstadoBicicleta.RESERVADA)
+            .map(this::mapToDto)
+            .orElse(null);
+        }
+
 }
 
