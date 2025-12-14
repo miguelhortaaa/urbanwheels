@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.urbanwheelsjavafx.controller.UserDashboardController"
+      spacing="12" style="-fx-padding: 12;">
+
+    <!-- Título -->
+    <Label text="Bem-vindo!" style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+    <!-- Informações do Cliente -->
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="120" />
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+
+        <Label text="Nome:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="nomeLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Subscrição:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label fx:id="subscricaoLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Separator />
+
+    <!-- Reserva Atual -->
+    <VBox spacing="6">
+        <Label text="Reserva atual" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10">
+            <Label fx:id="reservaLabel" text="Nenhuma reserva"/>
+            <Button fx:id="btnCancelarReserva" text="Cancelar" visible="false"/>
+            <Button fx:id="btnLevantarBicicleta" text="Levantar" visible="false"/>
+        </HBox>
+    </VBox>
+
+    <Separator />
+
+    <!-- Bicicleta em Uso -->
+    <VBox spacing="6">
+        <Label text="Bicicleta em uso" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10">
+            <Label fx:id="bicicletaEmUsoLabel" text="Nenhuma"/>
+            <Button fx:id="btnEntregarBicicleta" text="Entregar" visible="false"/>
+        </HBox>
+    </VBox>
+
+    <Separator />
+
+    <!-- Ações Gerais -->
+    <HBox spacing="10">
+        <Button fx:id="btnIrParaEstacoes" text="Ir para Estações"/>
+        <Button fx:id="btnLogout" text="Logout"/>
+        <Button fx:id="btnAtualizar" text="Atualizar"/>
+    </HBox>
+
+    <!-- Label para mensagens de erro ou status -->
+    <Label fx:id="statusLabel" text="" style="-fx-text-fill: red;"/>
+</VBox>
