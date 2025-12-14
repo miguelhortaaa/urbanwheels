@@ -18,7 +18,7 @@ public class InitController {
   @FXML
   private void onTest() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/estacoes.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/userDashboard.fxml"));
             Scene scene = new Scene(loader.load(), 900, 500);
 
             Stage stage = new Stage();
