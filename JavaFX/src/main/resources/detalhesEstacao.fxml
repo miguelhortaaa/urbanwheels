@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.ul.fc.css.urbanwheelsjavafx.controller.DetalhesEstacaoController"
+      spacing="12" style="-fx-padding: 12;">
+
+    <Label text="Detalhes da Estação" style="-fx-font-size: 16px; -fx-font-weight: bold;" />
+
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="160" />
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+
+        <Label text="Nome:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <Label fx:id="nomeLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Latitude:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <Label fx:id="latLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Longitude:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label fx:id="lonLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Capacidade máxima:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <Label fx:id="capLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Separator />
+
+    <Label text="Bicicletas na estação" style="-fx-font-weight: bold;" />
+    <TableView fx:id="bicicletasTable" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="colBicicletaId" text="ID" prefWidth="200"/>
+            <TableColumn fx:id="colBicicletaTipo" text="Tipo" prefWidth="200"/>
+        </columns>
+    </TableView>
+
+    <Label fx:id="bicicletasStatusLabel" text="(por implementar)" />
+
+    <HBox spacing="10">
+        <Button text="Reservar" fx:id="btnReservar" disable="true"/>
+        <Button text="Cancelar Reserva" fx:id="btnCancelar" disable="true"/>
+        <Button text="Levantar" fx:id="btnLevantar" disable="true"/>
+        <Button text="Entregar" fx:id="btnEntregar" disable="true"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Fechar" onAction="#onFechar"/>
+    </HBox>
+</VBox>
