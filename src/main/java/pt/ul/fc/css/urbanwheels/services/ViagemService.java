@@ -80,16 +80,20 @@ public class ViagemService {
             "A bicicleta " + bicicletaId + " não está reservada por este cliente.");
       }
     } else {
-      // Se o cliente não tem reserva, só pode levantar bicicletas DISPONIVEL
-      if (bicicleta.getEstado() == EstadoBicicleta.RESERVADA) {
-        throw new BusinessRuleException(
-            "A bicicleta " + bicicletaId + " está reservada por outro cliente.");
-      }
+      // // Se o cliente não tem reserva, só pode levantar bicicletas DISPONIVEL
+      // if (bicicleta.getEstado() == EstadoBicicleta.RESERVADA) {
+      //   throw new BusinessRuleException(
+      //       "A bicicleta " + bicicletaId + " está reservada por outro cliente.");
+      // }
       
-      if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
-        throw new BusinessRuleException(
-            "A bicicleta " + bicicletaId + " não está disponível. Estado atual: " + bicicleta.getEstado());
-      }
+      // if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
+      //   throw new BusinessRuleException(
+      //       "A bicicleta " + bicicletaId + " não está disponível. Estado atual: " + bicicleta.getEstado());
+      // }
+
+      // Se o cliente nao tem reserva nao pode levantar bicicleta, o fluxo é disponivel -> reservada -> levantar
+      throw new BusinessRuleException(
+        "A bicicleta " + bicicletaId + " não está reservada. A bicicleta precisa estar reservada para poder ser levantada.");
     }
 
     Estacao estacao =

@@ -26,6 +26,7 @@ import pt.ul.fc.css.urbanwheels.enums.EstadoBicicleta;
 import pt.ul.fc.css.urbanwheels.enums.TipoSubscricao;
 import pt.ul.fc.css.urbanwheels.repository.BicicletaRepository;
 import pt.ul.fc.css.urbanwheels.repository.EstacaoRepository;
+import pt.ul.fc.css.urbanwheels.repository.ReservaRepository;
 import pt.ul.fc.css.urbanwheels.repository.UtilizadorRepository;
 import pt.ul.fc.css.urbanwheels.repository.ViagemRepository;
 
@@ -36,6 +37,8 @@ public class ViagemIntegrationTest {
   @Autowired private MockMvc mockMvc;
 
   @Autowired private ViagemRepository viagemRepository;
+
+  @Autowired private ReservaRepository reservaRepository;
 
   @Autowired private BicicletaRepository bicicletaRepository;
 
@@ -52,6 +55,7 @@ public class ViagemIntegrationTest {
   @BeforeEach
   void setUp() {
     viagemRepository.deleteAll();
+    reservaRepository.deleteAll();
     bicicletaRepository.deleteAll();
     estacaoRepository.deleteAll();
     utilizadorRepository.deleteAll();
@@ -278,7 +282,6 @@ public class ViagemIntegrationTest {
 
   @Test
   void testDoisUtilizadoresTentamLevantarMesmaBicicletaSimultaneamente() throws Exception {
-    reservarBicicleta(bicicleta.getId());
 
     int numThreads = 5;
     ExecutorService executor = Executors.newFixedThreadPool(numThreads);
@@ -305,10 +308,10 @@ public class ViagemIntegrationTest {
               latch.countDown();
               latch.await(); // Esperar que todas as threads estejam prontas
 
-              int status =
+              int reservaStatus =
                   mockMvc
                       .perform(
-                          post("/api/viagens/levantar")
+                          post("/api/viagens/reservar")
                               .param("clienteId", clientes[threadId].getId().toString())
                               .param("bicicletaId", bicicleta.getId().toString())
                               .param("estacaoId", estacao1.getId().toString())
@@ -317,15 +320,32 @@ public class ViagemIntegrationTest {
                       .getResponse()
                       .getStatus();
 
-              if (status == 200) {
-                sucessos.incrementAndGet();
+              if (reservaStatus == 200) {
+                  // If reservation succeeded, try to lift the bike
+                  int levantarStatus =
+                      mockMvc
+                          .perform(
+                              post("/api/viagens/levantar")
+                                  .param("clienteId", clientes[threadId].getId().toString())
+                                  .param("bicicletaId", bicicleta.getId().toString())
+                                  .param("estacaoId", estacao1.getId().toString())
+                                  .contentType(MediaType.APPLICATION_JSON))
+                          .andReturn()
+                          .getResponse()
+                          .getStatus();
+
+                  if (levantarStatus == 200) {
+                      sucessos.incrementAndGet();
+                  } else {
+                      falhas.incrementAndGet();
+                  }
               } else {
-                falhas.incrementAndGet();
+                  falhas.incrementAndGet();
               }
-            } catch (Exception e) {
+          } catch (Exception e) {
               falhas.incrementAndGet();
-            }
-          });
+          }
+      });
     }
 
     executor.shutdown();
@@ -373,11 +393,12 @@ public class ViagemIntegrationTest {
 
   // Para ser mais facil de reservar bicicletas
   private void reservarBicicleta(Long bicicletaId) throws Exception {
-    mockMvc
-        .perform(
-            patch("/api/bicicletas/{id}/reservar", bicicletaId)
-                .contentType(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk());
+      mockMvc.perform(
+          post("/api/viagens/reservar")
+              .param("clienteId", cliente1.getId().toString())
+              .param("bicicletaId", bicicletaId.toString())
+              .param("estacaoId", estacao1.getId().toString())
+              .contentType(MediaType.APPLICATION_JSON))
+          .andExpect(status().isOk());
   }
-
 }
