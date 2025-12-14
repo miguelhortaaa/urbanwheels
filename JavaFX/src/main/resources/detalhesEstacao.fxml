@@ -36,16 +36,17 @@
         <columns>
             <TableColumn fx:id="colBicicletaId" text="ID" prefWidth="200"/>
             <TableColumn fx:id="colBicicletaTipo" text="Tipo" prefWidth="200"/>
+            <TableColumn fx:id="colAcoes" text="Ações" prefWidth="120"/>
         </columns>
     </TableView>
 
     <Label fx:id="bicicletasStatusLabel" text="(por implementar)" />
 
     <HBox spacing="10">
-        <Button text="Reservar" fx:id="btnReservar" disable="true"/>
+        <!-- <Button text="Reservar" fx:id="btnReservar" disable="true"/>
         <Button text="Cancelar Reserva" fx:id="btnCancelar" disable="true"/>
         <Button text="Levantar" fx:id="btnLevantar" disable="true"/>
-        <Button text="Entregar" fx:id="btnEntregar" disable="true"/>
+        <Button text="Entregar" fx:id="btnEntregar" disable="true"/> -->
 
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Fechar" onAction="#onFechar"/>
