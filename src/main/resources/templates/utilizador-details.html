@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do Utilizador</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Detalhes do Utilizador</h1>
+
+<p><strong>ID:</strong> <span th:text="${utilizador.id}"></span></p>
+<p><strong>Nome:</strong> <span th:text="${utilizador.nome}"></span></p>
+<p><strong>Email:</strong> <span th:text="${utilizador.email}"></span></p>
+
+<div th:if="${tipo == 'cliente'}">
+    <p><strong>Tipo:</strong> Cliente</p>
+    <p><strong>Subscrição:</strong> <span th:text="${utilizador.subscricao}"></span></p>
+    
+    <h2>Viagens</h2>
+    
+    <p th:if="${utilizador.viagensIds == null or #lists.isEmpty(utilizador.viagensIds)}">
+        Sem viagens registadas.
+    </p>
+    
+    <ul th:if="${utilizador.viagensIds != null and !#lists.isEmpty(utilizador.viagensIds)}">
+        <li th:each="v : ${utilizador.viagensIds}">
+            Viagem ID: <a th:href="@{'/web/viagens/' + ${v}}" th:text="${v}"></a>
+        </li>
+    </ul>
+</div>
+
+<div th:if="${tipo == 'admin'}">
+    <p><strong>Tipo:</strong> Admin</p>
+    
+    <h2>Manutenções</h2>
+    
+    <p th:if="${utilizador.manutencoesIds == null or #lists.isEmpty(utilizador.manutencoesIds)}">
+        Sem manutenções registadas.
+    </p>
+    
+    <ul th:if="${utilizador.manutencoesIds != null and !#lists.isEmpty(utilizador.manutencoesIds)}">
+        <li th:each="m : ${utilizador.manutencoesIds}">
+            Manutenção ID: <span th:text="${m}"></span>
+        </li>
+    </ul>
+</div>
+
+<p>
+    <a href="/web/utilizadores">Voltar</a>
+</p>
+
+</body>
+</html>
+
+

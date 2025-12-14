@@ -82,8 +82,18 @@ public class UtilizadorService {
     }
 
     // I. Listar todos os utilizadores (clientes e admins)
+    @Transactional(readOnly = true)
     public List<Object> listarTodosUtilizadores() {
-        return utilizadorRepository.findAll().stream()
+        List<Utilizador> utilizadores = utilizadorRepository.findAll();
+        // Forçar o carregamento das coleções lazy dentro da transação
+        utilizadores.forEach(u -> {
+            if (u instanceof Cliente) {
+                ((Cliente) u).getViagens().size();
+            } else if (u instanceof Admin) {
+                ((Admin) u).getManutencoes().size();
+            }
+        });
+        return utilizadores.stream()
                 .map(u -> {
                     if (u instanceof Cliente) {
                         return mapClienteToDto((Cliente) u);
@@ -96,30 +106,44 @@ public class UtilizadorService {
     }
 
     // I. Listar apenas clientes
+    @Transactional(readOnly = true)
     public List<ClienteDto> listarClientes() {
-        return clienteRepository.findAll().stream()
+        List<Cliente> clientes = clienteRepository.findAll();
+        // Forçar o carregamento das viagens dentro da transação
+        clientes.forEach(cliente -> cliente.getViagens().size());
+        return clientes.stream()
                 .map(this::mapClienteToDto)
                 .collect(Collectors.toList());
     }
 
     // I. Listar apenas admins
+    @Transactional(readOnly = true)
     public List<AdminDto> listarAdmins() {
-        return adminRepository.findAll().stream()
+        List<Admin> admins = adminRepository.findAll();
+        // Forçar o carregamento das manutenções dentro da transação
+        admins.forEach(admin -> admin.getManutencoes().size());
+        return admins.stream()
                 .map(this::mapAdminToDto)
                 .collect(Collectors.toList());
     }
 
     // J. Obter detalhes de um cliente (com histórico de viagens)
+    @Transactional(readOnly = true)
     public ClienteDto getClienteById(Long id) {
         Cliente cliente = clienteRepository.findById(id)
                 .orElseThrow(() -> new UtilizadorNotFoundException(id));
+        // Forçar o carregamento das viagens
+        cliente.getViagens().size();
         return mapClienteToDto(cliente);
     }
 
     // J. Obter detalhes de um admin
+    @Transactional(readOnly = true)
     public AdminDto getAdminById(Long id) {
         Admin admin = adminRepository.findById(id)
                 .orElseThrow(() -> new UtilizadorNotFoundException(id));
+        // Forçar o carregamento das manutenções
+        admin.getManutencoes().size();
         return mapAdminToDto(admin);
     }
 

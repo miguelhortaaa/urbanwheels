@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import pt.ul.fc.css.urbanwheels.dto.ReservaDto;
 import pt.ul.fc.css.urbanwheels.dto.ViagemDto;
 import pt.ul.fc.css.urbanwheels.services.ViagemService;
 
@@ -95,5 +96,33 @@ public class ViagemController {
 
         List<ViagemDto> viagens = viagemService.listarViagensPorEstacoes(origemId, destinoId);
         return ResponseEntity.ok(viagens);
+    }
+
+    // M. Reservar bicicleta
+    @PostMapping("/reservar")
+    @Operation(
+            summary = "Reservar bicicleta",
+            description = "Cliente reserva uma bicicleta de uma estação. O cliente só pode ter uma reserva ativa por vez."
+    )
+    public ResponseEntity<ReservaDto> reservarBicicleta(
+            @RequestParam Long clienteId,
+            @RequestParam Long bicicletaId,
+            @RequestParam Long estacaoId) {
+
+        ReservaDto dto = viagemService.reservarBicicleta(clienteId, bicicletaId, estacaoId);
+        return ResponseEntity.ok(dto);
+    }
+
+    // N. Cancelar reserva
+    @PostMapping("/cancelar-reserva")
+    @Operation(
+            summary = "Cancelar reserva",
+            description = "Cliente cancela a sua reserva ativa. Cancela a única reserva que o cliente tiver."
+    )
+    public ResponseEntity<String> cancelarReserva(
+            @RequestParam Long clienteId) {
+
+        viagemService.cancelarReserva(clienteId);
+        return ResponseEntity.ok("Reserva cancelada com sucesso.");
     }
 }

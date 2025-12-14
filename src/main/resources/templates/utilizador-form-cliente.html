@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Cliente</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Registar Novo Cliente</h1>
+
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<form th:action="@{/web/utilizadores/clientes}" method="post">
+
+    <p>
+        <label>Nome:</label><br>
+        <input type="text" name="nome" th:value="${nome}" required>
+    </p>
+
+    <p>
+        <label>Email:</label><br>
+        <input type="email" name="email" th:value="${email}" required>
+    </p>
+
+    <p>
+        <label for="subscricao">Tipo de Subscrição:</label>
+        <select id="subscricao" name="subscricao" required>
+            <option value="" disabled selected>Selecione o tipo de subscrição</option>
+            <option th:each="tipo : ${tiposSubscricao}" 
+                    th:value="${tipo}" 
+                    th:text="${tipo}">Subscrição</option>
+        </select>
+    </p>
+
+    <div class="actions">
+        <button type="submit">Criar</button>
+        <a class="btn" href="/web/utilizadores">Cancelar</a>
+    </div>
+
+</form>
+
+</body>
+</html>
+
+

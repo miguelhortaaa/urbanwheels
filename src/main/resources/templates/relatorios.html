@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatórios e Estatísticas</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Gestão de Relatórios/Estatísticas</h1>
+
+<section>
+    <h2>Estações com mais bicicletas disponíveis</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Capacidade Máxima</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="e : ${estacoesMaisBicicletas}">
+                <td th:text="${e.id}"></td>
+                <td th:text="${e.nome}"></td>
+                <td th:text="${e.latitude}"></td>
+                <td th:text="${e.longitude}"></td>
+                <td th:text="${e.capacidadeMaxima}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(estacoesMaisBicicletas)}">Nenhuma estação encontrada.</p>
+</section>
+
+<section>
+    <h2>Clientes com mais viagens no último mês</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID do Cliente</th>
+                <th>Número de Viagens</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="c : ${clientesMaisViagens}">
+                <td th:text="${c.get('clienteId')}"></td>
+                <td th:text="${c.get('numeroViagens')}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(clientesMaisViagens)}">Nenhum cliente encontrado.</p>
+</section>
+
+<section>
+    <h2>Bicicleta com mais tempo em manutenção (último ano)</h2>
+    <div th:if="${bicicletaMaisTempoManutencao != null}">
+        <p><strong>ID da Bicicleta:</strong> <span th:text="${bicicletaMaisTempoManutencao.get('bicicletaId')}"></span></p>
+        <p><strong>Tempo Total:</strong> <span th:text="${bicicletaMaisTempoManutencao.get('tempoTotalHoras')}"></span> horas</p>
+        <p><strong>Tempo Total:</strong> <span th:text="${bicicletaMaisTempoManutencao.get('tempoTotalSegundos')}"></span> segundos</p>
+    </div>
+    <p th:if="${bicicletaMaisTempoManutencao == null}">Nenhuma bicicleta encontrada.</p>
+</section>
+
+<section>
+    <h2>Admins com mais manutenções (último mês)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID do Admin</th>
+                <th>Número de Manutenções</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${adminsMaisManutencoes}">
+                <td th:text="${a.get('adminId')}"></td>
+                <td th:text="${a.get('numeroManutencoes')}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(adminsMaisManutencoes)}">Nenhum admin encontrado.</p>
+</section>
+
+<p>
+    <a href="/web/home">Voltar</a>
+</p>
+
+</body>
+</html>
+
+

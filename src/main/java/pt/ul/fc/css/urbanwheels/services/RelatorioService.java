@@ -32,20 +32,35 @@ public class RelatorioService {
   /**
    * Quais são as estações com mais bicicletas disponíveis atualmente? (ambos admin e cliente têm
    * acesso)
+   * Conta apenas as bicicletas que estão associadas à estação E estão DISPONIVEL.
    */
+  @org.springframework.transaction.annotation.Transactional(readOnly = true)
   public List<EstacaoDto> getEstacoesComMaisBicicletasDisponiveis() {
     List<Estacao> estacoes = estacaoRepository.findAll();
+    // Forçar o carregamento das bicicletas e estações associadas
+    estacoes.forEach(e -> {
+      e.getBicicletas().size();
+      e.getBicicletas().forEach(b -> {
+        if (b.getEstacaoAssociada() != null) {
+          b.getEstacaoAssociada().getId();
+        }
+      });
+    });
 
     return estacoes.stream()
         .sorted(
             (e1, e2) -> {
               long count1 =
                   e1.getBicicletas().stream()
-                      .filter(b -> b.getEstado() == EstadoBicicleta.DISPONIVEL)
+                      .filter(b -> b.getEstacaoAssociada() != null 
+                              && b.getEstacaoAssociada().getId().equals(e1.getId())
+                              && b.getEstado() == EstadoBicicleta.DISPONIVEL)
                       .count();
               long count2 =
                   e2.getBicicletas().stream()
-                      .filter(b -> b.getEstado() == EstadoBicicleta.DISPONIVEL)
+                      .filter(b -> b.getEstacaoAssociada() != null 
+                              && b.getEstacaoAssociada().getId().equals(e2.getId())
+                              && b.getEstado() == EstadoBicicleta.DISPONIVEL)
                       .count();
               return Long.compare(count2, count1);
             })

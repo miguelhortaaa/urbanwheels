@@ -20,6 +20,9 @@ public class Cliente extends Utilizador {
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Viagem> viagens = new ArrayList<>();
 
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Reserva> reservas = new ArrayList<>();
+
     // Construtor vazio necessário para o JPA
     public Cliente() {}
 
@@ -34,4 +37,7 @@ public class Cliente extends Utilizador {
 
     public List<Viagem> getViagens() { return viagens; }
     public void setViagens(List<Viagem> viagens) { this.viagens = viagens; }
+
+    public List<Reserva> getReservas() { return reservas; }
+    public void setReservas(List<Reserva> reservas) { this.reservas = reservas; }
 }

@@ -7,16 +7,61 @@
 </head>
 <body>
 
-<h1>Viagens</h1>
+<h1>Gestão de Viagens</h1>
+
+<p th:if="${message}" class="message" th:text="${message}"></p>
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<h2>Filtros</h2>
+
+<form method="get" th:action="@{/web/viagens}">
+    <fieldset>
+        <legend>Filtrar por Cliente</legend>
+        <label>ID do Cliente:</label>
+        <input type="number" name="clienteId" th:value="${clienteId}">
+        <button type="submit">Filtrar por Cliente</button>
+    </fieldset>
+</form>
+
+<form method="get" th:action="@{/web/viagens}">
+    <fieldset>
+        <legend>Filtrar entre Estações</legend>
+        <label>Estação Origem:</label>
+        <select name="origemId">
+            <option value="">-- Selecione --</option>
+            <option th:each="e : ${estacoes}" 
+                    th:value="${e.id}" 
+                    th:text="${e.nome}"
+                    th:selected="${origemId != null and origemId == e.id}">Estação</option>
+        </select>
+        <label>Estação Destino:</label>
+        <select name="destinoId">
+            <option value="">-- Selecione --</option>
+            <option th:each="e : ${estacoes}" 
+                    th:value="${e.id}" 
+                    th:text="${e.nome}"
+                    th:selected="${destinoId != null and destinoId == e.id}">Estação</option>
+        </select>
+        <button type="submit">Filtrar entre Estações</button>
+    </fieldset>
+</form>
+
+<p>
+    <a th:href="@{/web/viagens}">Limpar Filtros</a>
+</p>
+
+<h2>Viagens</h2>
 
 <table>
     <thead>
         <tr>
             <th>ID</th>
-            <th>Cliente</th>
-            <th>Bicicleta</th>
-            <th>Origem</th>
-            <th>Destino</th>
+            <th>Cliente ID</th>
+            <th>Bicicleta ID</th>
+            <th>Estação Origem ID</th>
+            <th>Estação Destino ID</th>
+            <th>Início</th>
+            <th>Fim</th>
             <th></th>
         </tr>
     </thead>
@@ -27,6 +72,8 @@
             <td th:text="${v.bicicletaId}"></td>
             <td th:text="${v.estacaoOrigemId}"></td>
             <td th:text="${v.estacaoDestinoId} ?: '—'"></td>
+            <td th:text="${v.inicioViagem}"></td>
+            <td th:text="${v.fimViagem} ?: 'Em curso'"></td>
             <td>
                 <a th:href="@{'/web/viagens/' + ${v.id}}">Detalhes</a>
             </td>

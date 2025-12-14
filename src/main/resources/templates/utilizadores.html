@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Utilizadores</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Gestão de Utilizadores</h1>
+
+<p th:if="${message}" class="message" th:text="${message}"></p>
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<form method="get" th:action="@{/web/utilizadores}">
+    <label>Filtrar por tipo:</label>
+    <select name="tipo">
+        <option value="">-- Todos --</option>
+        <option value="cliente" th:selected="${tipoSelecionado == 'cliente'}">Cliente</option>
+        <option value="admin" th:selected="${tipoSelecionado == 'admin'}">Admin</option>
+    </select>
+    <button type="submit">Filtrar</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Tipo</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="c : ${clientes}">
+            <td th:text="${c.id}"></td>
+            <td th:text="${c.nome}"></td>
+            <td th:text="${c.email}"></td>
+            <td>
+                Cliente
+                <span th:if="${c.subscricao != null}" 
+                      th:text="'(' + ${c.subscricao} + ')'"></span>
+            </td>
+            <td>
+                <a th:href="@{'/web/utilizadores/clientes/' + ${c.id}}">Detalhes</a>
+            </td>
+        </tr>
+        <tr th:each="a : ${admins}">
+            <td th:text="${a.id}"></td>
+            <td th:text="${a.nome}"></td>
+            <td th:text="${a.email}"></td>
+            <td>Admin</td>
+            <td>
+                <a th:href="@{'/web/utilizadores/admins/' + ${a.id}}">Detalhes</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="/web/utilizadores/admins/new">Registar um novo Admin</a> | 
+    <a href="/web/utilizadores/clientes/new">Registar um novo Cliente</a>
+</p>
+
+<p>
+    <a href="/web/home">Voltar</a>
+</p>
+
+</body>
+</html>
+

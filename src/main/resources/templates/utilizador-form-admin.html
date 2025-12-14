@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Novo Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<h1>Registar Novo Admin</h1>
+
+<p th:if="${error}" class="error" th:text="${error}"></p>
+
+<form th:action="@{/web/utilizadores/admins}" method="post">
+
+    <p>
+        <label>Nome:</label><br>
+        <input type="text" name="nome" th:value="${nome}" required>
+    </p>
+
+    <p>
+        <label>Email:</label><br>
+        <input type="email" name="email" th:value="${email}" required>
+    </p>
+
+    <div class="actions">
+        <button type="submit">Criar</button>
+        <a class="btn" href="/web/utilizadores">Cancelar</a>
+    </div>
+
+</form>
+
+</body>
+</html>
+
+

@@ -1,11 +1,14 @@
 package pt.ul.fc.css.urbanwheels.controller;
 
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
 import pt.ul.fc.css.urbanwheels.entities.Admin;
+import pt.ul.fc.css.urbanwheels.entities.Utilizador;
 import pt.ul.fc.css.urbanwheels.repository.AdminRepository;
+import pt.ul.fc.css.urbanwheels.repository.UtilizadorRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -24,6 +27,9 @@ public class WebAdminController {
 
     @Autowired
     private AdminRepository adminRepository;
+
+    @Autowired
+    private UtilizadorRepository utilizadorRepository;
 
     // Cria admins na base de dados se não existirem
     @PostConstruct
@@ -50,13 +56,16 @@ public class WebAdminController {
             HttpSession session,
             Model model) {
 
-        if (ADMINS.containsKey(email)) {
-            Long adminId = ADMINS.get(email);
-            session.setAttribute("adminId", adminId);
-            session.setAttribute("adminEmail", email);
+        // Verificar na base de dados se existe um admin com este email
+        Optional<Utilizador> utilizadorOpt = utilizadorRepository.findByEmail(email);
+        
+        if (utilizadorOpt.isPresent() && utilizadorOpt.get() instanceof Admin) {
+            Admin admin = (Admin) utilizadorOpt.get();
+            session.setAttribute("adminId", admin.getId());
+            session.setAttribute("adminEmail", admin.getEmail());
             return "redirect:/web/home";
         } else {
-            model.addAttribute("error", "Email não encontrado ou inválido.");
+            model.addAttribute("error", "Email não encontrado ou inválido. Apenas admins podem fazer login aqui.");
             return "login";
         }
     }

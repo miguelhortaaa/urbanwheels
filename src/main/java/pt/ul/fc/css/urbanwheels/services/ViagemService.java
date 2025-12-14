@@ -32,6 +32,8 @@ public class ViagemService {
 
   @Autowired private EstacaoRepository estacaoRepository;
 
+  @Autowired private ReservaService reservaService;
+
   // K. Levantar bicicleta (iniciar viagem)
   @Transactional
   public ViagemDto levantarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) {
@@ -53,13 +55,41 @@ public class ViagemService {
             .findByIdWithLock(bicicletaId)
             .orElseThrow(() -> new BicicletaNotFoundException(bicicletaId));
 
-    // Verificar se a bicicleta está disponível
-    if (bicicleta.getEstado() != EstadoBicicleta.RESERVADA) {
-      throw new BusinessRuleException(
-          "A bicicleta "
-              + bicicletaId
-              + " não está reservada. Estado atual: "
-              + bicicleta.getEstado());
+    // Verificar se o cliente tem uma reserva ativa
+    boolean clienteTemReserva = reservaService.clienteTemReservaAtiva(clienteId);
+    
+    if (clienteTemReserva) {
+      // Se o cliente tem uma reserva, só pode levantar a bicicleta que reservou
+      Long bicicletaReservadaId = reservaService.getBicicletaReservadaPorCliente(clienteId);
+      
+      if (!bicicletaId.equals(bicicletaReservadaId)) {
+        throw new BusinessRuleException(
+            "O cliente " + clienteId + " tem uma reserva ativa da bicicleta " + bicicletaReservadaId 
+            + ". Deve cancelar a reserva ou levantar a bicicleta reservada antes de levantar outra.");
+      }
+      
+      // Verificar se a bicicleta reservada está RESERVADA
+      if (bicicleta.getEstado() != EstadoBicicleta.RESERVADA) {
+        throw new BusinessRuleException(
+            "A bicicleta " + bicicletaId + " está reservada pelo cliente, mas não está no estado RESERVADA.");
+      }
+      
+      // Verificar se o cliente pode levantar esta bicicleta (validação adicional)
+      if (!reservaService.podeLevantarBicicleta(clienteId, bicicletaId)) {
+        throw new BusinessRuleException(
+            "A bicicleta " + bicicletaId + " não está reservada por este cliente.");
+      }
+    } else {
+      // Se o cliente não tem reserva, só pode levantar bicicletas DISPONIVEL
+      if (bicicleta.getEstado() == EstadoBicicleta.RESERVADA) {
+        throw new BusinessRuleException(
+            "A bicicleta " + bicicletaId + " está reservada por outro cliente.");
+      }
+      
+      if (bicicleta.getEstado() != EstadoBicicleta.DISPONIVEL) {
+        throw new BusinessRuleException(
+            "A bicicleta " + bicicletaId + " não está disponível. Estado atual: " + bicicleta.getEstado());
+      }
     }
 
     Estacao estacao =
@@ -76,6 +106,9 @@ public class ViagemService {
 
     // Criar a viagem
     Viagem viagem = new Viagem(LocalDateTime.now(), cliente, bicicleta, estacao);
+
+    // Remover a reserva (pois está a ser transformada em viagem)
+    reservaService.removerReservaAoLevantar(bicicletaId);
 
     // Alterar estado da bicicleta para EM_USO
     bicicleta.setEstado(EstadoBicicleta.EM_USO);
@@ -192,6 +225,16 @@ public class ViagemService {
     return viagemRepository.findByEstacaoOrigemAndEstacaoDestino(origem, destino).stream()
         .map(this::mapToDto)
         .collect(Collectors.toList());
+  }
+
+  // M. Reservar bicicleta
+  public pt.ul.fc.css.urbanwheels.dto.ReservaDto reservarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) {
+    return reservaService.reservarBicicleta(clienteId, bicicletaId, estacaoId);
+  }
+
+  // N. Cancelar reserva
+  public void cancelarReserva(Long clienteId) {
+    reservaService.cancelarReserva(clienteId);
   }
 
   // Método de mapeamento
