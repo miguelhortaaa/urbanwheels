@@ -1,4 +1,4 @@
-package pt.ul.fc.css.urbanwheels.enums;
+package pt.ul.fc.css.urbanwheelsjavafx.enums;
 
 public enum EstadoBicicleta {
     DISPONIVEL,
