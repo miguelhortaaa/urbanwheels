@@ -31,4 +31,7 @@ public class EstacaoDto {
 
   public List<Long> getBicicletasIds() { return bicicletasIds; }
   public void setBicicletasIds(List<Long> bicicletasIds) { this.bicicletasIds = bicicletasIds; }
+
+  @Override
+  public String toString(){ return nome; }
 }
