@@ -7,7 +7,10 @@ import java.net.http.HttpResponse;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import pt.ul.fc.css.urbanwheelsjavafx.dto.EstacaoDto;
+import java.util.HashMap;
+import java.util.Map;
+
+import pt.ul.fc.css.urbanwheelsjavafx.dto.*;
 
 public class ApiClient {
 
@@ -54,9 +57,92 @@ public class ApiClient {
 
   // Métodos específicos da API
 
+  // ----------------- ESTAÇÕES -----------------
   public static EstacaoDto[] listarEstacoes() throws Exception {
     return get("/estacoes", EstacaoDto[].class);
   }
+
+  public static EstacaoDto getEstacaoById(Long id) throws Exception {
+        return get("/estacoes/" + id, EstacaoDto.class);
+    }
+
+  // ----------------- BICICLETAS -----------------
+  public static BicicletaDto getBicicletaById(Long id) throws Exception {
+    return get("/bicicletas/" + id, BicicletaDto.class);
+  }
+  
+  // ----------------- RESERVAS -----------------
+  public static ReservaDto reservarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) throws Exception {
+      String path = String.format("/viagens/reservar?clienteId=%d&bicicletaId=%d&estacaoId=%d",
+                                clienteId, bicicletaId, estacaoId);
+
+      HttpRequest request = HttpRequest.newBuilder()
+          .uri(URI.create(BASE_URL + path))
+          .POST(HttpRequest.BodyPublishers.noBody()) // sem body
+          .build();
+
+      HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+      if (response.statusCode() >= 400) {
+          throw new RuntimeException(response.body());
+      }
+
+      return mapper.readValue(response.body(), ReservaDto.class);
+    }
+
+  public static void cancelarReserva(Long clienteId) throws Exception {
+      String path = String.format("/viagens/cancelar-reserva?clienteId=%d", clienteId);
+
+      HttpRequest request = HttpRequest.newBuilder()
+          .uri(URI.create(BASE_URL + path))
+          .POST(HttpRequest.BodyPublishers.noBody())
+          .build();
+
+      HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+      if (response.statusCode() >= 400) {
+          throw new RuntimeException(response.body());
+      }
+  }
+
+
+  // ----------------- LEVANTAR / ENTREGAR -----------------
+  public static ViagemDto levantarBicicleta(Long clienteId, Long bicicletaId, Long estacaoId) throws Exception {
+      String path = String.format("/viagens/levantar?clienteId=%d&bicicletaId=%d&estacaoId=%d",
+                                  clienteId, bicicletaId, estacaoId);
+
+      HttpRequest request = HttpRequest.newBuilder()
+          .uri(URI.create(BASE_URL + path))
+          .POST(HttpRequest.BodyPublishers.noBody())
+          .build();
+
+      HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+      if (response.statusCode() >= 400) {
+          throw new RuntimeException(response.body());
+      }
+
+      return mapper.readValue(response.body(), ViagemDto.class);
+  }
+
+  public static ViagemDto entregarBicicleta(Long clienteId, Long estacaoDestinoId) throws Exception {
+      String path = String.format("/viagens/entregar?clienteId=%d&estacaoDestinoId=%d",
+                                  clienteId, estacaoDestinoId);
+
+      HttpRequest request = HttpRequest.newBuilder()
+          .uri(URI.create(BASE_URL + path))
+          .POST(HttpRequest.BodyPublishers.noBody())
+          .build();
+
+      HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+      if (response.statusCode() >= 400) {
+          throw new RuntimeException(response.body());
+      }
+
+      return mapper.readValue(response.body(), ViagemDto.class);
+  }
+
 
  
 }
