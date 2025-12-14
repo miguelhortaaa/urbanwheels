@@ -10,7 +10,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
-
 import pt.ul.fc.css.urbanwheelsjavafx.api.ApiClient;
 import pt.ul.fc.css.urbanwheelsjavafx.dto.EstacaoDto;
 
@@ -50,7 +49,7 @@ public class EstacoesController {
   private void refresh() {
     try {
       statusLabel.setText("A carregar...");
-      EstacaoDto[] arr = ApiClient.get("/estacoes", EstacaoDto[].class);
+      EstacaoDto[] arr = ApiClient.listarEstacoes();
 
       data.clear();
       if (arr != null) {

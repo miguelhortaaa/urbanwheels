@@ -7,11 +7,11 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="pt.ul.fc.css.urbanwheelsjavafx.controller.InitController"
       spacing="10" style="-fx-padding: 20;">
-    <Label text="UrbanWheels JavaFX" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
-    <Label fx:id="statusLabel" text="OK (FXML carregado)"/>
+    <Label text="Bem Vindo ao UrbanWheels" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    
 
     <HBox spacing="10">
-        <Button text="Testar" onAction="#onTest"/>
+        <Button text="Login" onAction="#onTest"/>
         <Button text="Sair" onAction="#onExit"/>
     </HBox>
 </VBox>
