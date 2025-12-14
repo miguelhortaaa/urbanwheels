@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import pt.ul.fc.css.urbanwheels.dto.ReservaDto;
 import pt.ul.fc.css.urbanwheels.dto.ViagemDto;
 import pt.ul.fc.css.urbanwheels.services.ViagemService;
+import pt.ul.fc.css.urbanwheels.services.ReservaService;
 
 /**
  * Controlador REST para gerir viagens.
@@ -27,6 +28,9 @@ public class ViagemController {
 
     @Autowired
     private ViagemService viagemService;
+
+    @Autowired
+    private ReservaService reservaService;
 
     // K. Levantar bicicleta (iniciar viagem)
     @PostMapping("/levantar")
@@ -125,4 +129,19 @@ public class ViagemController {
         viagemService.cancelarReserva(clienteId);
         return ResponseEntity.ok("Reserva cancelada com sucesso.");
     }
+
+    // Retorna a reserva ativa do cliente
+    @GetMapping("/reservas/ativa")
+    public ResponseEntity<ReservaDto> getReservaAtiva(@RequestParam Long clienteId) {
+        ReservaDto dto = reservaService.getReservaAtiva(clienteId);
+        return ResponseEntity.ok(dto);
+    }
+
+    // Retorna viagens ativas do cliente
+    @GetMapping("/viagens/ativas")
+    public ResponseEntity<List<ViagemDto>> getViagensAtivas(@RequestParam Long clienteId) {
+        List<ViagemDto> viagens = viagemService.getViagensAtivas(clienteId);
+        return ResponseEntity.ok(viagens);
+    }
+
 }
