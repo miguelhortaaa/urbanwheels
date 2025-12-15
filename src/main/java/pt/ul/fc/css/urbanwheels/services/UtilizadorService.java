@@ -147,6 +147,27 @@ public class UtilizadorService {
         return mapAdminToDto(admin);
     }
 
+    // Login de cliente por email (mock - qualquer password é aceite)
+    @Transactional(readOnly = true)
+    public ClienteDto loginCliente(String email) {
+        if (email == null || email.isBlank()) {
+            throw new BusinessRuleException("O email não pode ser vazio.");
+        }
+
+        Utilizador utilizador = utilizadorRepository.findByEmail(email)
+                .orElseThrow(() -> new BusinessRuleException("Email não encontrado ou não é um cliente."));
+
+        // Verificar se é um cliente (não admin)
+        if (!(utilizador instanceof Cliente)) {
+            throw new BusinessRuleException("Este email pertence a um administrador. Apenas clientes podem fazer login aqui.");
+        }
+
+        Cliente cliente = (Cliente) utilizador;
+        // Forçar o carregamento das viagens
+        cliente.getViagens().size();
+        return mapClienteToDto(cliente);
+    }
+
     // Metodo auxiliar para obter um cliente pela entidade
     public Cliente getClienteEntityById(Long id) {
         return clienteRepository.findById(id)

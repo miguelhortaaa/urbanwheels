@@ -59,6 +59,12 @@ public class EstacaoService {
                   "Já existe uma estação com o nome '" + dto.getNome() + "'.");
             });
 
+    // Garantir precisão de 6 casas decimais para coordenadas
+    double lat = Math.round(dto.getLatitude() * 1000000.0) / 1000000.0;
+    double lon = Math.round(dto.getLongitude() * 1000000.0) / 1000000.0;
+    dto.setLatitude(lat);
+    dto.setLongitude(lon);
+
     Estacao estacao = mapToEntity(dto);
     Estacao saved = estacaoRepository.save(estacao);
     return mapToDto(saved);

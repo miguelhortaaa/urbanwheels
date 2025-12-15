@@ -10,8 +10,10 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import javafx.util.Callback;
 import pt.ul.fc.css.urbanwheelsjavafx.api.ApiClient;
+import pt.ul.fc.css.urbanwheelsjavafx.controller.UserDashboardController;
 import pt.ul.fc.css.urbanwheelsjavafx.dto.BicicletaDto;
 import pt.ul.fc.css.urbanwheelsjavafx.dto.EstacaoDto;
+import pt.ul.fc.css.urbanwheelsjavafx.dto.PrevisaoDto;
 import pt.ul.fc.css.urbanwheelsjavafx.dto.ReservaDto;
 
 import java.util.List;
@@ -23,6 +25,7 @@ public class DetalhesEstacaoController {
   @FXML private Label latLabel;
   @FXML private Label lonLabel;
   @FXML private Label capLabel;
+  @FXML private Label previsaoLabel;
 
   // template bicicletas
   @FXML private TableView<BicicletaLinhaDto> bicicletasTable;
@@ -78,8 +81,54 @@ public class DetalhesEstacaoController {
     latLabel.setText(String.valueOf(e.getLatitude()));
     lonLabel.setText(String.valueOf(e.getLongitude()));
     capLabel.setText(String.valueOf(e.getCapacidadeMaxima()));
+    previsaoLabel.setText("A carregar...");
 
     carregarBicicletas();
+    carregarPrevisao();
+  }
+
+  private void carregarPrevisao() {
+    new Thread(() -> {
+      try {
+        // Usar coordenadas com precisão de 6 casas decimais
+        double lat = Math.round(estacao.getLatitude() * 1000000.0) / 1000000.0;
+        double lon = Math.round(estacao.getLongitude() * 1000000.0) / 1000000.0;
+        
+        PrevisaoDto previsao = ApiClient.getPrevisao(lat, lon);
+        String previsaoTexto = String.format("%.1f°C, %s", previsao.getTemperatura(), previsao.getCondicao());
+        javafx.application.Platform.runLater(() -> {
+          previsaoLabel.setText(previsaoTexto);
+        });
+      } catch (Exception e) {
+        e.printStackTrace();
+        String errorMsg = e.getMessage() != null ? e.getMessage() : "Erro desconhecido";
+        
+        // Tentar extrair mensagem do JSON de erro
+        if (errorMsg.contains("message")) {
+          try {
+            int startIdx = errorMsg.indexOf("\"message\":\"") + 11;
+            int endIdx = errorMsg.indexOf("\"", startIdx);
+            if (endIdx > startIdx) {
+              errorMsg = errorMsg.substring(startIdx, endIdx);
+            }
+          } catch (Exception ex) {
+            // Se falhar, usar mensagem original
+          }
+        } else if (errorMsg.contains(":")) {
+          // Extrair parte após os dois pontos
+          int colonIdx = errorMsg.indexOf(":");
+          if (colonIdx >= 0 && colonIdx < errorMsg.length() - 1) {
+            errorMsg = errorMsg.substring(colonIdx + 1).trim();
+          }
+        }
+        
+        // Mostrar mensagem completa (ou pelo menos mais caracteres)
+        final String finalErrorMsg = errorMsg.length() > 80 ? errorMsg.substring(0, 80) + "..." : errorMsg;
+        javafx.application.Platform.runLater(() -> {
+          previsaoLabel.setText("Erro: " + finalErrorMsg);
+        });
+      }
+    }).start();
   }
 
   private void carregarBicicletas() {
@@ -109,19 +158,50 @@ public class DetalhesEstacaoController {
   }
 
   private void reservarBicicleta(Long bicicletaId) {
-    Long clienteId = 3L; // TODO: substituir pelo cliente real logado
+    Long clienteId = UserDashboardController.getCurrentCliente() != null ? 
+        UserDashboardController.getCurrentCliente().getId() : 3L;
 
     new Thread(() -> {
       try {
+        // Primeiro, obter a previsão do tempo para a estação de origem
+        PrevisaoDto previsao = null;
+        String previsaoTexto = "";
+        try {
+          previsao = ApiClient.getPrevisao(estacao.getLatitude(), estacao.getLongitude());
+          previsaoTexto = String.format("Previsão: %.1f°C, %s", previsao.getTemperatura(), previsao.getCondicao());
+        } catch (Exception e) {
+          e.printStackTrace();
+          previsaoTexto = "Previsão: Não disponível";
+        }
+
         // Chama a API para reservar
         ReservaDto reserva = ApiClient.reservarBicicleta(clienteId, bicicletaId, estacao.getId());
 
         // Atualiza UI no thread principal
+        final String previsaoFinal = previsaoTexto;
         javafx.application.Platform.runLater(() -> {
-          bicicletasStatusLabel.setText(
-            "Reserva efetuada com sucesso (Bicicleta " + reserva.getBicicletaId() + ")"
+          String mensagem = String.format(
+            "Reserva efetuada com sucesso (Bicicleta %d)\n%s",
+            reserva.getBicicletaId(),
+            previsaoFinal
           );
-          // Opcional: atualizar a lista de bicicletas disponíveis
+          bicicletasStatusLabel.setText(mensagem);
+          
+          // Mostrar diálogo com a previsão
+          javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+            javafx.scene.control.Alert.AlertType.INFORMATION
+          );
+          alert.setTitle("Reserva Efetuada");
+          alert.setHeaderText("Reserva realizada com sucesso!");
+          alert.setContentText(String.format(
+            "Bicicleta %d reservada na estação %s.\n\n%s",
+            reserva.getBicicletaId(),
+            estacao.getNome(),
+            previsaoFinal
+          ));
+          alert.showAndWait();
+          
+          // Atualizar a lista de bicicletas disponíveis
           carregarBicicletas();
         });
       } catch (Exception ex) {

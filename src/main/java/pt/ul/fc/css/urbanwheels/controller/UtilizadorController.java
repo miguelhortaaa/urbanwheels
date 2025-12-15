@@ -91,4 +91,12 @@ public class UtilizadorController {
         AdminDto dto = utilizadorService.getAdminById(id);
         return ResponseEntity.ok(dto);
     }
+
+    // Login de cliente (mock - qualquer password é aceite, mas apenas clientes)
+    @PostMapping("/clientes/login")
+    @Operation(summary = "Login cliente", description = "Faz login de um cliente por email. Qualquer password é aceite (mock).")
+    public ResponseEntity<ClienteDto> loginCliente(@RequestParam String email) {
+        ClienteDto dto = utilizadorService.loginCliente(email);
+        return ResponseEntity.ok(dto);
+    }
 }

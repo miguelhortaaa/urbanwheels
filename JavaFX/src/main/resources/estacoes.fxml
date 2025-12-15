@@ -25,6 +25,7 @@
         <TableColumn fx:id="colLat" text="Latitude" prefWidth="140"/>
         <TableColumn fx:id="colLon" text="Longitude" prefWidth="140"/>
         <TableColumn fx:id="colCap" text="Capacidade" prefWidth="120"/>
+        <TableColumn fx:id="colPrevisao" text="Previsão" prefWidth="200"/>
 
         <TableColumn fx:id="colAcoes" text="Ações"/>
       </columns>

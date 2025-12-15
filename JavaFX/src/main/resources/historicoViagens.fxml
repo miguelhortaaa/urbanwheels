@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.ul.fc.css.urbanwheelsjavafx.controller.HistoricoViagensController"
+            prefWidth="1000" prefHeight="600">
+
+  <top>
+    <VBox spacing="10" style="-fx-padding: 12;">
+      <Label text="Histórico de Viagens" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+      <HBox spacing="10">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Atualizar" onAction="#onAtualizar"/>
+        <Button text="Voltar" onAction="#onVoltar"/>
+      </HBox>
+    </VBox>
+  </top>
+
+  <center>
+    <TableView fx:id="table" prefHeight="500">
+      <columns>
+        <TableColumn fx:id="colId" text="ID" prefWidth="80"/>
+        <TableColumn fx:id="colInicio" text="Inicio" prefWidth="180"/>
+        <TableColumn fx:id="colFim" text="Fim" prefWidth="180"/>
+        <TableColumn fx:id="colDuracao" text="Duração" prefWidth="120"/>
+        <TableColumn fx:id="colBicicleta" text="Bicicleta" prefWidth="150"/>
+        <TableColumn fx:id="colEstacaoOrigem" text="Estação de Origem" prefWidth="200"/>
+        <TableColumn fx:id="colEstacaoDestino" text="Estação de Destino" prefWidth="200"/>
+      </columns>
+    </TableView>
+  </center>
+
+  <bottom>
+    <VBox spacing="6" style="-fx-padding: 12;">
+      <Label fx:id="statusLabel" text=""/>
+    </VBox>
+  </bottom>
+
+</BorderPane>
+

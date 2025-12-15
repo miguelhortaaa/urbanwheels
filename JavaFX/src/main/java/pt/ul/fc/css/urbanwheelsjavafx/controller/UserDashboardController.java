@@ -24,6 +24,7 @@ public class UserDashboardController {
     @FXML private Button btnLevantarBicicleta;
     @FXML private Button btnEntregarBicicleta;
     @FXML private Button btnIrParaEstacoes;
+    @FXML private Button btnHistoricoViagens;
     @FXML private Button btnAtualizar;
     @FXML private Button btnLogout;
     @FXML private Label statusLabel;
@@ -32,12 +33,29 @@ public class UserDashboardController {
     private ViagemDto viagemEmCurso;
 
     private static ClienteDto currentCliente;
+    private ClienteDto pendingCliente; // Para armazenar cliente se setCliente for chamado antes do initialize
 
     public void setCliente(ClienteDto cliente) {
+        if (cliente == null) {
+            return;
+        }
         currentCliente = cliente;
-        nomeLabel.setText(cliente.getNome());
-        subscricaoLabel.setText(cliente.getSubscricao().name());
+        pendingCliente = cliente; // Guardar para aplicar depois se as labels ainda não existirem
+        
+        // Atualizar labels se já existirem
+        atualizarLabels();
         atualizarEstado();
+    }
+    
+    private void atualizarLabels() {
+        if (currentCliente != null) {
+            if (nomeLabel != null) {
+                nomeLabel.setText(currentCliente.getNome());
+            }
+            if (subscricaoLabel != null) {
+                subscricaoLabel.setText(currentCliente.getSubscricao() != null ? currentCliente.getSubscricao().name() : "N/A");
+            }
+        }
     }
 
     public static ClienteDto getCurrentCliente() {
@@ -50,19 +68,21 @@ public class UserDashboardController {
         btnLevantarBicicleta.setOnAction(e -> levantarBicicleta());
         btnEntregarBicicleta.setOnAction(e -> abrirJanelaEntrega());
         btnIrParaEstacoes.setOnAction(e -> irParaEstacoes());
+        btnHistoricoViagens.setOnAction(e -> abrirHistoricoViagens());
         btnLogout.setOnAction(e -> logout());
         btnAtualizar.setOnAction(e -> atualizarEstado());
 
-        // --- FORÇAR CLIENTE DE TESTE ---
-        new Thread(() -> {
-            try {
-                ClienteDto cliente3 = ApiClient.getClienteById(3L); // precisa do método getClienteById no ApiClient
-                Platform.runLater(() -> setCliente(cliente3));
-            } catch (Exception e) {
-                e.printStackTrace();
-                Platform.runLater(() -> statusLabel.setText("Erro ao carregar cliente de teste: " + e.getMessage()));
-            }
-        }).start();
+        // Se houver um cliente pendente (definido antes do initialize), aplicar agora
+        if (pendingCliente != null) {
+            currentCliente = pendingCliente;
+            atualizarLabels();
+            atualizarEstado();
+            pendingCliente = null;
+        } else if (currentCliente != null) {
+            // Se já houver um cliente definido, atualizar labels
+            atualizarLabels();
+            atualizarEstado();
+        }
     }
 
     private void atualizarEstado() {
@@ -193,6 +213,27 @@ public class UserDashboardController {
         }
     }
 
+    private void abrirHistoricoViagens() {
+        if (currentCliente == null) {
+            statusLabel.setText("Erro: Cliente não encontrado.");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/historicoViagens.fxml"));
+            Stage newStage = new Stage();
+            newStage.setScene(new Scene(loader.load()));
+            newStage.setTitle("Histórico de Viagens");
+            
+            HistoricoViagensController controller = loader.getController();
+            controller.setClienteId(currentCliente.getId());
+            
+            newStage.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            statusLabel.setText("Erro ao abrir Histórico de Viagens: " + e.getMessage());
+        }
+    }
 
     private void logout() {
         Stage stage = (Stage) statusLabel.getScene().getWindow();

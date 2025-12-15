@@ -53,6 +53,7 @@
     <!-- Ações Gerais -->
     <HBox spacing="10">
         <Button fx:id="btnIrParaEstacoes" text="Ir para Estações"/>
+        <Button fx:id="btnHistoricoViagens" text="Histórico de Viagens"/>
         <Button fx:id="btnLogout" text="Logout"/>
         <Button fx:id="btnAtualizar" text="Atualizar"/>
     </HBox>

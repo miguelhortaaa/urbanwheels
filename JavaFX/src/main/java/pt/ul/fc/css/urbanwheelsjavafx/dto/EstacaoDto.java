@@ -8,7 +8,7 @@ public class EstacaoDto {
   private double latitude;
   private double longitude;
   private int capacidadeMaxima;
-
+  private String previsaoTexto; // Para armazenar a previsão formatada
 
   private List<Long> bicicletasIds;
 
@@ -31,6 +31,9 @@ public class EstacaoDto {
 
   public List<Long> getBicicletasIds() { return bicicletasIds; }
   public void setBicicletasIds(List<Long> bicicletasIds) { this.bicicletasIds = bicicletasIds; }
+
+  public String getPrevisaoTexto() { return previsaoTexto; }
+  public void setPrevisaoTexto(String previsaoTexto) { this.previsaoTexto = previsaoTexto; }
 
   @Override
   public String toString(){ return nome; }

@@ -27,6 +27,9 @@
 
         <Label text="Capacidade máxima:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <Label fx:id="capLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Previsão:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <Label fx:id="previsaoLabel" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
     </GridPane>
 
     <Separator />
